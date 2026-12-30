@@ -16,54 +16,92 @@
   font-family: "Playfair Display", Georgia, serif;
 }
 
-@keyframes balloonFloatRise {
+/* Balanço suave do buquê saindo da borda lateral */
+@keyframes bouquetSwayLeft {
+  0%,
+  100% {
+    transform: rotate(-2.5deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(3deg) translate3d(4px, -7px, 0);
+  }
+}
+
+@keyframes bouquetSwayRight {
+  0%,
+  100% {
+    transform: rotate(2.5deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-3deg) translate3d(-4px, -7px, 0);
+  }
+}
+
+/* Micro-movimento natural de cada balão dentro do buquê */
+@keyframes balloonMicroBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(var(--drift, 4px), -6px, 0) rotate(2deg);
+  }
+}
+
+/* Papeizinhos (confetes) voando e caindo com giro 3D */
+@keyframes paperFall {
   0% {
-    transform: translate3d(0, 72px, 0) rotate(-3deg);
+    transform: translate3d(0, -30px, 0) rotateX(0deg) rotateY(0deg)
+      rotateZ(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate3d(var(--sway, 24px), 260px, 0) rotateX(180deg)
+      rotateY(95deg) rotateZ(145deg);
+    opacity: 0.92;
+  }
+  88% {
+    opacity: 0.82;
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 24px) * -0.55), 560px, 0)
+      rotateX(360deg) rotateY(220deg) rotateZ(310deg);
+    opacity: 0;
+  }
+}
+
+/* Estrelinha com rastro saindo da faixa Adulto (direita) para a esquerda */
+@keyframes shootingStarLeft {
+  0% {
+    transform: translate3d(40px, 18px, 0) scale(0.5);
     opacity: 0;
   }
   14% {
     opacity: 1;
+    transform: translate3d(-35px, -4px, 0) scale(1.08);
   }
-  45% {
-    transform: translate3d(var(--drift, 10px), -6px, 0) rotate(3deg);
-  }
-  75% {
-    transform: translate3d(calc(var(--drift, 10px) * -0.7), -58px, 0)
-      rotate(-2.5deg);
-    opacity: 1;
+  65% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--travel, -360px) * 0.72), -24px, 0)
+      scale(1);
   }
   100% {
-    transform: translate3d(calc(var(--drift, 10px) * 0.25), -118px, 0)
-      rotate(2deg);
+    transform: translate3d(var(--travel, -360px), -8px, 0) scale(0.45);
     opacity: 0;
   }
 }
 
-@keyframes confettiFall {
-  0% {
-    transform: translate3d(0, -16px, 0) rotate(0deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.9;
-  }
-  85% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate3d(var(--sway, 14px), 150px, 0) rotate(210deg);
-    opacity: 0;
-  }
-}
-
-@keyframes sparkleTwinkle {
+@keyframes starPulse {
   0%,
   100% {
-    opacity: 0.2;
-    transform: scale(0.75);
+    transform: scale(0.85) rotate(0deg);
+    opacity: 0.85;
   }
   50% {
+    transform: scale(1.22) rotate(18deg);
     opacity: 1;
-    transform: scale(1.25);
   }
 }

@@ -6,6 +6,7 @@ import type { ModeId } from "../data/modes";
 type CSSWithVars = CSSProperties & {
   "--drift"?: string;
   "--sway"?: string;
+  "--travel"?: string;
 };
 
 type BalloonVariant =
@@ -16,18 +17,16 @@ type BalloonVariant =
   | "dourado"
   | "terracota";
 
-interface BalloonConfig {
+interface EdgeBalloonConfig {
   id: string;
-  side: "left" | "right";
   variant: BalloonVariant;
-  left?: string;
-  right?: string;
-  top: string;
-  widthClass: string;
+  leftPct: number;
+  topPct: number;
+  sizePct: number;
+  rotateDeg: number;
   duration: number;
-  initialDelay: number;
+  delay: number;
   drift: number;
-  hideOnMobile?: boolean;
   zIndex: number;
 }
 
@@ -65,116 +64,62 @@ const BURST_PALETTES: Record<BalloonVariant, string[]> = {
   terracota: ["#D9704A", "#F59E0B", "#FDE68A", "#FFF7ED", "#B45309"],
 };
 
-const CONFETTI_BITS = [
-  {
-    left: "10%",
-    top: "14%",
-    color: "#38BDF8",
-    w: 12,
-    h: 5,
-    dur: 5.5,
-    delay: -1.2,
-    sway: 14,
-  },
-  {
-    left: "34%",
-    top: "8%",
-    color: "#FB7185",
-    w: 9,
-    h: 9,
-    dur: 6.4,
-    delay: -3.5,
-    sway: -12,
-  },
-  {
-    left: "52%",
-    top: "18%",
-    color: "#FACC15",
-    w: 13,
-    h: 5,
-    dur: 5.9,
-    delay: -2.1,
-    sway: 12,
-  },
-  {
-    left: "20%",
-    top: "30%",
-    color: "#4ADE80",
-    w: 8,
-    h: 8,
-    dur: 7.1,
-    delay: -4.2,
-    sway: -14,
-  },
-  {
-    left: "64%",
-    top: "10%",
-    color: "#F472B6",
-    w: 11,
-    h: 4,
-    dur: 6.2,
-    delay: -0.6,
-    sway: 10,
-  },
+/* Chuva densa de 50 papeizinhos (confetes + tirinhas) igual ao GIF */
+const CONFETTI_COLORS = [
+  "#38BDF8",
+  "#FB7185",
+  "#FACC15",
+  "#4ADE80",
+  "#F472B6",
+  "#FDE047",
+  "#F59E0B",
+  "#FDE68A",
+  "#E5B887",
+  "#D9704A",
 ];
 
-const GOLD_SPARKLES = [
-  { right: "10%", top: "12%", size: 5, dur: 3.1, delay: -0.5 },
-  { right: "32%", top: "24%", size: 4, dur: 2.7, delay: -1.4 },
-  { right: "56%", top: "14%", size: 6, dur: 3.6, delay: -2.1 },
-  { right: "76%", top: "38%", size: 5, dur: 2.9, delay: -0.9 },
-  { right: "22%", top: "52%", size: 5, dur: 3.3, delay: -1.8 },
-  { right: "48%", top: "64%", size: 4, dur: 2.5, delay: -0.2 },
-];
+const FALLING_PAPERS = Array.from({ length: 50 }, (_, idx) => {
+  const isStrip = idx % 3 === 0;
+  const isSquare = idx % 3 === 1;
+  return {
+    left: `${2 + ((idx * 1.94) % 95)}%`,
+    color: CONFETTI_COLORS[idx % CONFETTI_COLORS.length],
+    w: isStrip ? 14 : isSquare ? 7 : 10,
+    h: isStrip ? 4 : isSquare ? 7 : 5,
+    dur: 5.2 + (idx % 7) * 0.55,
+    delay: -((idx * 0.43) % 7.5),
+    sway: (idx % 2 === 0 ? 1 : -1) * (16 + (idx % 5) * 4),
+    mobile: idx % 2 === 0,
+  };
+});
 
 const PARTICLE_INDICES = Array.from({ length: 14 }, (_, idx) => idx);
 
-function getSideVariants(mode: ModeId): {
-  left: BalloonVariant[];
-  right: BalloonVariant[];
+function getBouquetVariants(mode: ModeId): {
+  left: [BalloonVariant, BalloonVariant, BalloonVariant, BalloonVariant];
+  right: [BalloonVariant, BalloonVariant, BalloonVariant, BalloonVariant];
 } {
   switch (mode) {
     case "infantil":
       return {
-        left: ["azul", "rosa", "amarelo", "verde", "azul", "rosa"],
-        right: ["amarelo", "verde", "azul", "rosa", "amarelo", "verde"],
+        left: ["azul", "rosa", "amarelo", "verde"],
+        right: ["amarelo", "azul", "rosa", "verde"],
       };
     case "15anos":
       return {
-        left: ["rosa", "dourado", "rosa", "dourado", "rosa", "dourado"],
-        right: ["dourado", "rosa", "dourado", "rosa", "dourado", "rosa"],
+        left: ["rosa", "dourado", "rosa", "dourado"],
+        right: ["dourado", "rosa", "dourado", "rosa"],
       };
     case "adulto":
       return {
-        left: [
-          "terracota",
-          "dourado",
-          "amarelo",
-          "terracota",
-          "dourado",
-          "terracota",
-        ],
-        right: [
-          "dourado",
-          "terracota",
-          "dourado",
-          "amarelo",
-          "terracota",
-          "dourado",
-        ],
+        left: ["terracota", "dourado", "amarelo", "terracota"],
+        right: ["dourado", "terracota", "dourado", "terracota"],
       };
     case "inicio":
     default:
       return {
-        left: ["azul", "rosa", "amarelo", "verde", "azul", "rosa"],
-        right: [
-          "dourado",
-          "terracota",
-          "dourado",
-          "amarelo",
-          "terracota",
-          "dourado",
-        ],
+        left: ["azul", "rosa", "amarelo", "verde"],
+        right: ["dourado", "terracota", "dourado", "terracota"],
       };
   }
 }
@@ -232,7 +177,7 @@ function playPopSound() {
       ctx.close().catch(() => undefined);
     }, 180);
   } catch {
-    // Mantém apenas o efeito visual se o áudio for bloqueado
+    // Silencioso caso o navegador bloqueie áudio
   }
 }
 
@@ -244,192 +189,125 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const timersRef = useRef<number[]>([]);
   const [poppedIds, setPoppedIds] = useState<Record<string, boolean>>({});
+  const [respawnCount, setRespawnCount] = useState<Record<string, number>>({});
   const [bursts, setBursts] = useState<ActiveBurst[]>([]);
 
-  const { leftBalloons, rightBalloons } = useMemo<{
-    leftBalloons: BalloonConfig[];
-    rightBalloons: BalloonConfig[];
+  const { leftBouquet, rightBouquet } = useMemo<{
+    leftBouquet: EdgeBalloonConfig[];
+    rightBouquet: EdgeBalloonConfig[];
   }>(() => {
-    const { left, right } = getSideVariants(activeMode);
+    const { left, right } = getBouquetVariants(activeMode);
 
-    // Mantidos encostados na borda esquerda para não invadir o título
-    const leftList: BalloonConfig[] = [
+    const leftList: EdgeBalloonConfig[] = [
       {
         id: "l-1",
-        side: "left",
         variant: left[0],
-        left: "-14%",
-        top: "6%",
-        widthClass:
-          "w-[56px] sm:w-[82px] lg:w-[98px] xl:w-[114px] 2xl:w-[128px]",
-        duration: 10.6,
-        initialDelay: -2.4,
-        drift: 8,
-        zIndex: 4,
+        leftPct: 6,
+        topPct: 0,
+        sizePct: 58,
+        rotateDeg: 4,
+        duration: 3.9,
+        delay: -0.4,
+        drift: 3,
+        zIndex: 3,
       },
       {
         id: "l-2",
-        side: "left",
         variant: left[1],
-        left: "16%",
-        top: "2%",
-        widthClass:
-          "w-[50px] sm:w-[76px] lg:w-[92px] xl:w-[106px] 2xl:w-[118px]",
-        duration: 11.4,
-        initialDelay: -5.8,
-        drift: -7,
-        zIndex: 3,
-      },
-      {
-        id: "l-3",
-        side: "left",
-        variant: left[2],
-        left: "4%",
-        top: "26%",
-        widthClass:
-          "w-[52px] sm:w-[74px] lg:w-[88px] xl:w-[102px] 2xl:w-[114px]",
-        duration: 9.8,
-        initialDelay: -4.1,
-        drift: 9,
-        zIndex: 5,
-        hideOnMobile: true,
-      },
-      {
-        id: "l-4",
-        side: "left",
-        variant: left[3],
-        left: "-18%",
-        top: "34%",
-        widthClass:
-          "w-[54px] sm:w-[76px] lg:w-[86px] xl:w-[98px] 2xl:w-[110px]",
-        duration: 12.1,
-        initialDelay: -8.2,
-        drift: 7,
-        zIndex: 2,
-        hideOnMobile: true,
-      },
-      {
-        id: "l-5",
-        side: "left",
-        variant: left[4],
-        left: "22%",
-        top: "22%",
-        widthClass:
-          "w-[50px] sm:w-[68px] lg:w-[80px] xl:w-[92px] 2xl:w-[104px]",
-        duration: 11.0,
-        initialDelay: -6.9,
-        drift: -8,
-        zIndex: 2,
-        hideOnMobile: true,
-      },
-      {
-        id: "l-6",
-        side: "left",
-        variant: left[5],
-        left: "-4%",
-        top: "48%",
-        widthClass:
-          "w-[52px] sm:w-[70px] lg:w-[82px] xl:w-[94px] 2xl:w-[106px]",
-        duration: 10.4,
-        initialDelay: -9.0,
-        drift: 8,
-        zIndex: 3,
-        hideOnMobile: true,
-      },
-    ];
-
-    const rightList: BalloonConfig[] = [
-      {
-        id: "r-1",
-        side: "right",
-        variant: right[0],
-        right: "20%",
-        top: "2%",
-        widthClass:
-          "w-[54px] sm:w-[84px] lg:w-[102px] xl:w-[118px] 2xl:w-[132px]",
-        duration: 10.4,
-        initialDelay: -2.0,
-        drift: -9,
+        leftPct: 30,
+        topPct: 16,
+        sizePct: 54,
+        rotateDeg: 10,
+        duration: 4.3,
+        delay: -1.6,
+        drift: -3,
         zIndex: 4,
       },
       {
-        id: "r-2",
-        side: "right",
-        variant: right[1],
-        right: "-8%",
-        top: "10%",
-        widthClass:
-          "w-[56px] sm:w-[82px] lg:w-[100px] xl:w-[114px] 2xl:w-[128px]",
-        duration: 11.6,
-        initialDelay: -6.1,
-        drift: 8,
-        zIndex: 3,
-      },
-      {
-        id: "r-3",
-        side: "right",
-        variant: right[2],
-        right: "6%",
-        top: "26%",
-        widthClass:
-          "w-[54px] sm:w-[78px] lg:w-[94px] xl:w-[108px] 2xl:w-[120px]",
-        duration: 10.2,
-        initialDelay: -4.4,
-        drift: -10,
+        id: "l-3",
+        variant: left[2],
+        leftPct: -10,
+        topPct: 26,
+        sizePct: 54,
+        rotateDeg: -5,
+        duration: 3.6,
+        delay: -2.2,
+        drift: 3,
         zIndex: 5,
-        hideOnMobile: true,
       },
       {
-        id: "r-4",
-        side: "right",
-        variant: right[3],
-        right: "-10%",
-        top: "36%",
-        widthClass:
-          "w-[54px] sm:w-[76px] lg:w-[90px] xl:w-[104px] 2xl:w-[116px]",
-        duration: 12.2,
-        initialDelay: -8.6,
-        drift: -8,
-        zIndex: 2,
-        hideOnMobile: true,
-      },
-      {
-        id: "r-5",
-        side: "right",
-        variant: right[4],
-        right: "28%",
-        top: "22%",
-        widthClass:
-          "w-[52px] sm:w-[70px] lg:w-[84px] xl:w-[98px] 2xl:w-[108px]",
-        duration: 11.2,
-        initialDelay: -1.3,
-        drift: 9,
-        zIndex: 2,
-        hideOnMobile: true,
-      },
-      {
-        id: "r-6",
-        side: "right",
-        variant: right[5],
-        right: "0%",
-        top: "48%",
-        widthClass:
-          "w-[54px] sm:w-[72px] lg:w-[86px] xl:w-[98px] 2xl:w-[110px]",
-        duration: 10.9,
-        initialDelay: -7.4,
-        drift: -8,
-        zIndex: 3,
-        hideOnMobile: true,
+        id: "l-4",
+        variant: left[3],
+        leftPct: 12,
+        topPct: 40,
+        sizePct: 52,
+        rotateDeg: 6,
+        duration: 4.1,
+        delay: -0.9,
+        drift: -2,
+        zIndex: 6,
       },
     ];
 
-    return { leftBalloons: leftList, rightBalloons: rightList };
+    const rightList: EdgeBalloonConfig[] = [
+      {
+        id: "r-1",
+        variant: right[0],
+        leftPct: 36,
+        topPct: 0,
+        sizePct: 58,
+        rotateDeg: -4,
+        duration: 4.0,
+        delay: -0.8,
+        drift: -3,
+        zIndex: 3,
+      },
+      {
+        id: "r-2",
+        variant: right[1],
+        leftPct: 14,
+        topPct: 16,
+        sizePct: 54,
+        rotateDeg: -10,
+        duration: 4.4,
+        delay: -2.0,
+        drift: 3,
+        zIndex: 4,
+      },
+      {
+        id: "r-3",
+        variant: right[2],
+        leftPct: 54,
+        topPct: 26,
+        sizePct: 54,
+        rotateDeg: 5,
+        duration: 3.7,
+        delay: -1.2,
+        drift: -3,
+        zIndex: 5,
+      },
+      {
+        id: "r-4",
+        variant: right[3],
+        leftPct: 32,
+        topPct: 40,
+        sizePct: 52,
+        rotateDeg: -6,
+        duration: 4.2,
+        delay: -2.8,
+        drift: 2,
+        zIndex: 6,
+      },
+    ];
+
+    return { leftBouquet: leftList, rightBouquet: rightList };
   }, [activeMode]);
 
   useEffect(() => {
     timersRef.current.forEach((timerId) => window.clearTimeout(timerId));
     timersRef.current = [];
     setPoppedIds({});
+    setRespawnCount({});
     setBursts([]);
   }, [activeMode]);
 
@@ -441,7 +319,7 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
   }, []);
 
   const handlePop = useCallback(
-    (e: PointerEvent<HTMLButtonElement>, balloon: BalloonConfig) => {
+    (e: PointerEvent<HTMLButtonElement>, balloon: EdgeBalloonConfig) => {
       e.stopPropagation();
       if (poppedIds[balloon.id]) return;
 
@@ -465,120 +343,197 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
       }, 950);
 
       const respawnTimer = window.setTimeout(() => {
+        setRespawnCount((prev) => ({
+          ...prev,
+          [balloon.id]: (prev[balloon.id] ?? 0) + 1,
+        }));
         setPoppedIds((prev) => {
           const next = { ...prev };
           delete next[balloon.id];
           return next;
         });
-      }, 3800);
+      }, 2200);
 
       timersRef.current.push(removeBurstTimer, respawnTimer);
     },
     [poppedIds]
   );
 
-  const showColorConfetti =
-    activeMode === "inicio" || activeMode === "infantil";
-  const showGoldSparkles = activeMode === "inicio" || activeMode === "adulto";
+  const renderBouquet = (list: EdgeBalloonConfig[], side: "left" | "right") => (
+    <div
+      className={`relative h-full w-full ${
+        side === "left" ? "origin-bottom-left" : "origin-bottom-right"
+      }`}
+      style={{
+        animation: `${
+          side === "left" ? "bouquetSwayLeft" : "bouquetSwayRight"
+        } ${side === "left" ? 5.4 : 5.9}s ease-in-out ${
+          side === "left" ? "0s" : "-1.6s"
+        } infinite`,
+      }}>
+      {list.map((balloon) => {
+        const isPopped = Boolean(poppedIds[balloon.id]);
+        const cycle = respawnCount[balloon.id] ?? 0;
 
-  const renderBalloon = (balloon: BalloonConfig) => {
-    const isPopped = Boolean(poppedIds[balloon.id]);
-    const positionStyle: CSSWithVars = {
-      top: balloon.top,
-      zIndex: balloon.zIndex,
-      "--drift": `${balloon.drift}px`,
-      animation: `balloonFloatRise ${balloon.duration}s ease-in-out ${balloon.initialDelay}s infinite`,
-    };
+        const itemStyle: CSSWithVars = {
+          left: `${balloon.leftPct}%`,
+          top: `${balloon.topPct}%`,
+          width: `${balloon.sizePct}%`,
+          zIndex: balloon.zIndex,
+          "--drift": `${balloon.drift}px`,
+          animation: `balloonMicroBob ${balloon.duration}s ease-in-out ${balloon.delay}s infinite`,
+        };
 
-    if (balloon.left !== undefined) positionStyle.left = balloon.left;
-    if (balloon.right !== undefined) positionStyle.right = balloon.right;
-
-    return (
-      <div
-        key={balloon.id}
-        style={positionStyle}
-        className={`absolute will-change-transform ${
-          balloon.hideOnMobile ? "hidden sm:block" : "block"
-        }`}>
-        <AnimatePresence>
-          {!isPopped && (
-            <motion.button
-              type="button"
-              onPointerDown={(e) => handlePop(e, balloon)}
-              title="Clique para estourar!"
-              aria-label={`${BALLOON_ALT[balloon.variant]} - clique para estourar`}
-              initial={{ scale: 0.3, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{
-                scale: 1.42,
-                opacity: 0,
-                transition: { duration: 0.14, ease: "easeOut" },
-              }}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.92 }}
-              className={`pointer-events-auto cursor-pointer select-none border-0 bg-transparent p-0 focus:outline-none ${balloon.widthClass}`}>
-              <img
-                src={BALLOON_SRC[balloon.variant]}
-                alt={BALLOON_ALT[balloon.variant]}
-                draggable={false}
-                className="pointer-events-none block h-auto w-full drop-shadow-[0_14px_22px_rgba(0,0,0,0.22)] select-none"
-              />
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
-    );
-  };
+        return (
+          <div key={balloon.id} style={itemStyle} className="absolute">
+            <AnimatePresence>
+              {!isPopped && (
+                <motion.button
+                  key={`${balloon.id}-${cycle}`}
+                  type="button"
+                  onPointerDown={(e) => handlePop(e, balloon)}
+                  title="Clique para estourar!"
+                  aria-label={`${BALLOON_ALT[balloon.variant]} - clique para estourar`}
+                  initial={
+                    cycle === 0
+                      ? { scale: 0.78, opacity: 0, rotate: balloon.rotateDeg }
+                      : {
+                          scale: 0.32,
+                          opacity: 0,
+                          x: side === "left" ? -28 : 28,
+                          y: 24,
+                          rotate: balloon.rotateDeg,
+                        }
+                  }
+                  animate={{
+                    scale: 1,
+                    opacity: 1,
+                    x: 0,
+                    y: 0,
+                    rotate: balloon.rotateDeg,
+                    transition: { type: "spring", stiffness: 220, damping: 16 },
+                  }}
+                  exit={{
+                    scale: 1.45,
+                    opacity: 0,
+                    transition: { duration: 0.13, ease: "easeOut" },
+                  }}
+                  whileHover={{ scale: 1.09 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="pointer-events-auto block w-full cursor-pointer select-none border-0 bg-transparent p-0 focus:outline-none">
+                  <img
+                    src={BALLOON_SRC[balloon.variant]}
+                    alt={BALLOON_ALT[balloon.variant]}
+                    draggable={false}
+                    className="pointer-events-none block h-auto w-full drop-shadow-[0_12px_18px_rgba(0,0,0,0.2)] select-none"
+                  />
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div
       ref={containerRef}
       className="pointer-events-none absolute inset-0 z-[15] overflow-hidden">
-      {/* Bloco de balões estreito e ancorado na borda esquerda */}
-      <div className="absolute top-12 left-0 h-[130px] w-[100px] sm:top-0 sm:h-[250px] sm:w-[165px] lg:h-[320px] lg:w-[195px] xl:h-[370px] xl:w-[225px] 2xl:h-[410px] 2xl:w-[250px]">
-        {showColorConfetti &&
-          CONFETTI_BITS.map((bit, idx) => {
-            const confettiStyle: CSSWithVars = {
-              left: bit.left,
-              top: bit.top,
-              width: `${bit.w}px`,
-              height: `${bit.h}px`,
-              backgroundColor: bit.color,
-              "--sway": `${bit.sway}px`,
-              animation: `confettiFall ${bit.dur}s ease-in-out ${bit.delay}s infinite`,
-            };
+      {/* 1) Chuva densa de papeizinhos (confetes) caindo */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {FALLING_PAPERS.map((paper, idx) => {
+          const paperStyle: CSSWithVars = {
+            left: paper.left,
+            top: "-12px",
+            width: `${paper.w}px`,
+            height: `${paper.h}px`,
+            backgroundColor: paper.color,
+            "--sway": `${paper.sway}px`,
+            animation: `paperFall ${paper.dur}s linear ${paper.delay}s infinite`,
+          };
 
-            return (
-              <span
-                key={`confetti-${idx}`}
-                style={confettiStyle}
-                className="absolute hidden rounded-full opacity-80 sm:block"
-              />
-            );
-          })}
-        {leftBalloons.map(renderBalloon)}
-      </div>
-
-      {/* Bloco de balões ancorado na borda direita */}
-      <div className="absolute top-12 right-0 h-[130px] w-[105px] sm:top-0 sm:h-[250px] sm:w-[220px] lg:h-[330px] lg:w-[270px] xl:h-[390px] xl:w-[320px] 2xl:h-[430px] 2xl:w-[350px]">
-        {showGoldSparkles &&
-          GOLD_SPARKLES.map((spark, idx) => (
+          return (
             <span
-              key={`spark-${idx}`}
-              style={{
-                right: spark.right,
-                top: spark.top,
-                width: `${spark.size}px`,
-                height: `${spark.size}px`,
-                animation: `sparkleTwinkle ${spark.dur}s ease-in-out ${spark.delay}s infinite`,
-              }}
-              className="absolute hidden rounded-full bg-[#FDE68A] shadow-[0_0_10px_rgba(253,230,138,0.9)] sm:block"
+              key={`paper-${idx}`}
+              style={paperStyle}
+              className={`absolute rounded-[2px] shadow-xs ${
+                paper.mobile ? "block" : "hidden sm:block"
+              }`}
             />
-          ))}
-        {rightBalloons.map(renderBalloon)}
+          );
+        })}
       </div>
 
-      {/* Explosões de estouro */}
+      {/* 2) Estrelinha dourada com rastro saindo do lado Adulto (direita) para a esquerda */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          style={
+            {
+              right: "16%",
+              top: "23%",
+              "--travel": "-360px",
+              animation: "shootingStarLeft 6.6s ease-in-out -1.2s infinite",
+            } as CSSWithVars
+          }
+          className="absolute flex items-center">
+          <svg
+            viewBox="0 0 24 24"
+            className="relative z-10 h-6 w-6 text-[#FFFBEB] drop-shadow-[0_0_12px_rgba(255,224,130,1)] sm:h-7 sm:w-7"
+            fill="currentColor"
+            aria-hidden="true"
+            style={{ animation: "starPulse 1.8s ease-in-out infinite" }}>
+            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
+          </svg>
+
+          <span
+            className="-ml-2 h-[3px] w-28 rounded-full sm:w-44"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(255,250,220,0.95) 0%, rgba(255,224,130,0.55) 45%, rgba(255,224,130,0) 100%)",
+              filter: "blur(1px)",
+            }}
+          />
+        </div>
+
+        <div
+          style={
+            {
+              right: "10%",
+              top: "37%",
+              "--travel": "-440px",
+              animation: "shootingStarLeft 8.2s ease-in-out -5.0s infinite",
+            } as CSSWithVars
+          }
+          className="absolute hidden items-center sm:flex">
+          <svg
+            viewBox="0 0 24 24"
+            className="relative z-10 h-4 w-4 text-[#FFF7D6] drop-shadow-[0_0_8px_rgba(255,224,130,0.95)]"
+            fill="currentColor"
+            aria-hidden="true">
+            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
+          </svg>
+          <span
+            className="-ml-1.5 h-[2px] w-24 rounded-full"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(255,250,220,0.85) 0%, rgba(255,224,130,0) 100%)",
+            }}
+          />
+        </div>
+      </div>
+
+      {/* 3) Buquê surgindo direto da borda esquerda */}
+      <div className="absolute top-14 -left-7 h-[135px] w-[96px] sm:top-5 sm:-left-6 sm:h-[210px] sm:w-[148px] lg:top-6 lg:-left-7 lg:h-[245px] lg:w-[170px] xl:h-[285px] xl:w-[198px] 2xl:h-[325px] 2xl:w-[225px]">
+        {renderBouquet(leftBouquet, "left")}
+      </div>
+
+      {/* 4) Buquê surgindo direto da borda direita */}
+      <div className="absolute top-14 -right-7 h-[135px] w-[96px] sm:top-5 sm:-right-6 sm:h-[210px] sm:w-[148px] lg:top-6 lg:-right-7 lg:h-[245px] lg:w-[170px] xl:h-[285px] xl:w-[198px] 2xl:h-[325px] 2xl:w-[225px]">
+        {renderBouquet(rightBouquet, "right")}
+      </div>
+
+      {/* 5) Explosões ao clicar em qualquer balão */}
       {bursts.map((burst) => (
         <div
           key={burst.id}

@@ -9,7 +9,6 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  MessageCircle,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
@@ -20,6 +19,27 @@ interface HeroAccordionProps {
   activeMode: ModeId;
   onSelectMode: (mode: ModeId) => void;
   onViewProjects: () => void;
+}
+
+/** Ícone oficial verde do WhatsApp (balão verde + telefone branco) */
+function WhatsAppIcon({
+  className = "h-4 w-4 shrink-0",
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      className={className}
+      fill="none"
+      aria-hidden="true">
+      <circle cx="16" cy="16" r="16" fill="#25D366" />
+      <path
+        d="M23.6 8.3A10.7 10.7 0 0 0 6.7 21.1L5.2 26.8l5.8-1.5a10.7 10.7 0 0 0 12.6-17ZM16 24.9a8.8 8.8 0 0 1-4.5-1.2l-.3-.2-3.4.9.9-3.3-.2-.3A8.9 8.9 0 1 1 16 24.9Zm4.9-6.6c-.3-.1-1.6-.8-1.8-.9-.3-.1-.4-.1-.6.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1a7.3 7.3 0 0 1-3.6-3.2c-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.7 1.2 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  );
 }
 
 function InteractiveTitle({
@@ -39,7 +59,7 @@ function InteractiveTitle({
             {word.split("").map((char, charIdx) => (
               <motion.span
                 key={`${char}-${charIdx}`}
-                whileHover={{ y: -7, scale: 1.12, color: accentColor }}
+                whileHover={{ y: -6, scale: 1.12, color: accentColor }}
                 transition={{ type: "spring", stiffness: 450, damping: 16 }}
                 className="inline-block cursor-default">
                 {char}
@@ -54,60 +74,120 @@ function InteractiveTitle({
 }
 
 /**
- * Holofotes volumétricos difusos para os 3 modos (Infantil, 15 Anos, Adulto)
+ * Canhão de luz físico realista + facho volumétrico girando sincronizados
  */
-function StageSpotlights() {
+function SpotlightFixture({
+  positionClass,
+  angles,
+  duration,
+  delay = 0,
+  isWarmGold = false,
+}: {
+  positionClass: string;
+  angles: [number, number, number];
+  duration: number;
+  delay?: number;
+  isWarmGold?: boolean;
+}) {
   return (
-    <div className="pointer-events-none absolute inset-0 z-[5] hidden overflow-hidden sm:block">
-      {/* Holofote 1: luz clara descendo sobre o centro (Infantil / 15 Anos) */}
-      <motion.div
-        animate={{ opacity: [0.65, 0.9, 0.65] }}
-        transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-6 left-[52%] h-[96%] w-[clamp(220px,24vw,460px)] -translate-x-1/2 origin-top -rotate-[14deg]"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, rgba(255,248,232,0.22) 24%, rgba(255,252,244,0.5) 50%, rgba(255,248,232,0.22) 76%, transparent 100%)",
-          maskImage:
-            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.65) 45%, rgba(0,0,0,0) 96%)",
-          WebkitMaskImage:
-            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.65) 45%, rgba(0,0,0,0) 96%)",
-          filter: "blur(24px)",
-        }}
-      />
-      <div
-        className="absolute -top-12 left-[52%] h-28 w-44 -translate-x-1/2 rounded-full opacity-90 blur-2xl"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,236,204,0.45) 45%, transparent 75%)",
-        }}
-      />
+    <div className={`absolute top-0 ${positionClass}`}>
+      <div className="mx-auto h-2 w-8 rounded-b-sm bg-stone-800 shadow-sm" />
+      <div className="mx-auto h-2 w-1.5 bg-stone-700" />
 
-      {/* Holofote 2: luz dourada quente vindo do topo direito (Adulto) */}
       <motion.div
-        animate={{ opacity: [0.6, 0.88, 0.6] }}
+        animate={{ rotate: angles }}
         transition={{
-          duration: 6.2,
+          duration,
           repeat: Infinity,
           ease: "easeInOut",
-          delay: 0.9,
+          delay,
         }}
-        className="absolute -top-8 right-[8%] h-[102%] w-[clamp(240px,26vw,520px)] origin-top rotate-[18deg]"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, rgba(245,197,99,0.18) 22%, rgba(255,228,150,0.46) 50%, rgba(245,197,99,0.18) 78%, transparent 100%)",
-          maskImage:
-            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.68) 42%, rgba(0,0,0,0) 94%)",
-          WebkitMaskImage:
-            "linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.68) 42%, rgba(0,0,0,0) 94%)",
-          filter: "blur(26px)",
-        }}
+        className="relative origin-top">
+        <svg
+          viewBox="0 0 48 44"
+          className="relative z-10 mx-auto h-9 w-10 drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)] sm:h-11 sm:w-12"
+          fill="none"
+          aria-hidden="true">
+          <path
+            d="M12 4 H36 V18"
+            stroke="#33302E"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M12 4 V18"
+            stroke="#33302E"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <rect
+            x="14"
+            y="8"
+            width="20"
+            height="24"
+            rx="4"
+            fill="#1F1D1B"
+            stroke="#4B4642"
+            strokeWidth="1.5"
+          />
+          <path d="M13 30 L7 38 L15 35 Z" fill="#2A2724" />
+          <path d="M35 30 L41 38 L33 35 Z" fill="#2A2724" />
+          <ellipse
+            cx="24"
+            cy="32"
+            rx="9"
+            ry="3.8"
+            fill={isWarmGold ? "#FFE8A3" : "#FFFDF2"}
+          />
+        </svg>
+
+        <div
+          className="absolute top-6 left-1/2 z-[5] h-10 w-16 -translate-x-1/2 rounded-full blur-md"
+          style={{
+            background: isWarmGold
+              ? "radial-gradient(circle, rgba(255,235,165,0.95) 0%, rgba(245,197,99,0) 75%)"
+              : "radial-gradient(circle, rgba(255,253,242,0.95) 0%, rgba(255,244,218,0) 75%)",
+          }}
+        />
+
+        <motion.div
+          animate={{ opacity: [0.68, 0.94, 0.68] }}
+          transition={{
+            duration: duration * 0.72,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay,
+          }}
+          className="absolute top-8 left-1/2 h-[72vh] w-[clamp(170px,24vw,480px)] -translate-x-1/2 sm:h-[94vh]"
+          style={{
+            clipPath: "polygon(43% 0%, 57% 0%, 100% 100%, 0% 100%)",
+            background: isWarmGold
+              ? "linear-gradient(180deg, rgba(255,235,165,0.68) 0%, rgba(255,222,135,0.34) 38%, rgba(245,197,99,0.06) 80%, transparent 100%)"
+              : "linear-gradient(180deg, rgba(255,252,240,0.68) 0%, rgba(255,246,228,0.34) 38%, rgba(255,248,235,0.06) 80%, transparent 100%)",
+            filter: "blur(16px)",
+          }}
+        />
+      </motion.div>
+    </div>
+  );
+}
+
+function StageSpotlights() {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-[12] h-full overflow-hidden">
+      <SpotlightFixture
+        positionClass="left-[48%] -translate-x-1/2 sm:left-[50%]"
+        angles={[4, 18, 4]}
+        duration={6.4}
       />
-      <div
-        className="absolute -top-10 right-[9%] h-28 w-44 rounded-full opacity-90 blur-2xl"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(255,243,199,0.95) 0%, rgba(235,187,88,0.5) 45%, transparent 75%)",
-        }}
+
+      <SpotlightFixture
+        positionClass="right-[18%] sm:right-[16%]"
+        angles={[-8, -22, -8]}
+        duration={7.2}
+        delay={0.8}
+        isWarmGold
       />
     </div>
   );
@@ -123,7 +203,7 @@ export function HeroAccordion({
 
   const mouseX = useMotionValue(600);
   const mouseY = useMotionValue(300);
-  const spotlightBg = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(255, 246, 218, 0.28), transparent 72%)`;
+  const spotlightBg = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(255, 246, 218, 0.24), transparent 72%)`;
 
   const handleMouseMove = (e: MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -141,16 +221,16 @@ export function HeroAccordion({
   return (
     <section
       onMouseMove={handleMouseMove}
-      className="relative w-full overflow-hidden border-b border-stone-200/80 lg:min-h-[clamp(640px,84svh,920px)]">
-      {/* Holofote interativo do cursor (desktop) */}
+      className="relative w-full overflow-hidden border-b border-stone-200/80 lg:min-h-[clamp(640px,84svh,900px)]">
+      {/* Holofote interativo suave no cursor (desktop) */}
       <motion.div
         style={{ background: spotlightBg }}
-        className="pointer-events-none absolute inset-0 z-[12] hidden transition-opacity duration-300 lg:block"
+        className="pointer-events-none absolute inset-0 z-[14] hidden transition-opacity duration-300 lg:block"
       />
 
-      {/* Barra Flutuante dos 3 Modos (1 única linha no mobile e no desktop) */}
-      <div className="pointer-events-none absolute inset-x-0 top-3.5 z-40 flex flex-col items-center px-3 sm:top-6 sm:px-4">
-        <div className="pointer-events-auto flex max-w-full items-center justify-center gap-1 rounded-2xl border border-white/80 bg-white/92 p-1 shadow-lg backdrop-blur-md sm:gap-1.5 sm:p-1.5">
+      {/* Barra Flutuante dos 3 Modos */}
+      <div className="pointer-events-none absolute inset-x-0 top-12 z-40 flex flex-col items-center px-3 sm:top-11 sm:px-4">
+        <div className="pointer-events-auto flex max-w-full items-center justify-center gap-1 rounded-2xl border border-white/85 bg-white/94 p-1 shadow-lg backdrop-blur-md sm:gap-1.5 sm:p-1.5">
           {UNIVERSE_ORDER.map((id) => {
             const u = UNIVERSES[id];
             const isSelected = activeMode === id;
@@ -190,15 +270,15 @@ export function HeroAccordion({
             </button>
           )}
         </div>
-        <p className="mt-1.5 text-[11px] font-medium text-stone-600 sm:mt-2 sm:text-xs">
+        <p className="mt-1.5 text-[11px] font-medium text-stone-700 sm:mt-2 sm:text-xs">
           Escolha o universo da sua festa
         </p>
       </div>
 
-      {/* ESTADO 1: PÁGINA INICIAL (3 faixas iguais: Infantil | 15 Anos | Adulto) */}
+      {/* ESTADO 1: PÁGINA INICIAL */}
       {isHome ? (
-        <div className="relative flex w-full flex-col lg:min-h-[clamp(640px,84svh,920px)]">
-          {/* 3 Faixas verticais de 33.3% cada */}
+        <div className="relative flex w-full flex-col lg:min-h-[clamp(640px,84svh,900px)]">
+          {/* 3 Faixas verticais iguais: Azul (0-33.3%), Rosa (33.3-66.6%), Terracota (66.6-100%) */}
           <div className="absolute inset-0 z-0 grid grid-cols-3">
             {UNIVERSE_ORDER.map((id) => (
               <motion.div
@@ -210,20 +290,20 @@ export function HeroAccordion({
             ))}
           </div>
 
-          {/* Véu claro sutil no mobile para dar contraste limpo ao texto */}
-          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-white/75 via-white/65 to-white/15 lg:hidden" />
+          {/* Véu claro sutil no mobile para manter leitura nítida */}
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-white/70 via-white/55 to-white/10 lg:hidden" />
 
-          {/* Holofotes cônicos suaves */}
+          {/* Holofotes físicos girando com luz */}
           <StageSpotlights />
 
-          {/* Balões interativos nos cantos superiores */}
+          {/* Balões saindo das laterais + chuva densa de papeizinhos + estrela da direita p/ esquerda */}
           <InteractiveBalloons activeMode={activeMode} />
 
-          {/* Grid fluido: 1 coluna centrada no mobile, 50% / 50% no desktop */}
-          <div className="pointer-events-none relative z-20 grid flex-1 grid-cols-1 items-center gap-6 pt-28 pb-8 sm:gap-8 sm:pt-32 lg:grid-cols-2 lg:gap-0 lg:pt-28 lg:pb-10">
-            {/* COLUNA ESQUERDA (Texto + Botões) */}
-            <div className="flex flex-col items-center justify-center px-5 text-center sm:px-10 lg:items-start lg:pr-6 lg:pl-[clamp(2rem,5.5vw,7.5rem)] lg:text-left xl:pl-[clamp(3.5rem,6vw,9rem)]">
-              <h1 className="pointer-events-auto text-[clamp(1.9rem,3.3vw,4.1rem)] leading-[1.09] font-extrabold tracking-tight text-stone-900">
+          {/* Conteúdo principal */}
+          <div className="pointer-events-none relative z-20 flex flex-1 flex-col justify-between gap-6 pt-32 pb-6 sm:pt-36 lg:flex-row lg:items-center lg:pt-28 lg:pb-8">
+            {/* ESQUERDA: Parágrafo flui do azul para o rosa claro sem encostar no palco */}
+            <div className="flex w-full flex-col items-center justify-center px-5 text-center sm:px-10 lg:w-[46%] lg:items-start lg:pr-2 lg:pl-[clamp(4rem,6.2vw,8.25rem)] lg:text-left">
+              <h1 className="pointer-events-auto text-[clamp(1.75rem,2.75vw,3.55rem)] leading-[1.09] font-extrabold tracking-tight text-stone-900">
                 <span className="block sm:whitespace-nowrap">
                   <InteractiveTitle
                     text="Sua festa, do jeito"
@@ -238,59 +318,62 @@ export function HeroAccordion({
                 </span>
               </h1>
 
-              <p className="pointer-events-auto mt-4 w-fit max-w-full rounded-full border border-stone-200/90 bg-white/90 px-4 py-1.5 text-xs font-medium text-stone-700 shadow-xs backdrop-blur-sm sm:mt-5 sm:text-sm xl:text-[15px]">
-                Do Infantil aos 15 anos e festas Adulto: mude o clima do site em
-                um clique.
+              <p className="pointer-events-auto mt-3.5 w-fit max-w-full rounded-full border border-stone-200/90 bg-white/92 px-3.5 py-1.5 text-[11px] font-medium text-stone-700 shadow-xs backdrop-blur-sm sm:mt-4 sm:text-xs xl:text-[13.5px]">
+                Infantil, 15 Anos e Adulto: cenários completos feitos para
+                encantar.
               </p>
 
-              <p className="pointer-events-auto mt-3.5 max-w-[clamp(22rem,36vw,42rem)] text-sm leading-relaxed text-stone-700 sm:mt-4 sm:text-base xl:text-[17px]">
+              {/* Largura ampliada para cruzar da faixa azul para a rosa claro */}
+              <p className="pointer-events-auto mt-3 max-w-[clamp(22rem,35vw,41rem)] text-xs leading-relaxed text-stone-700 sm:mt-3.5 sm:text-sm xl:text-[15.5px]">
                 Aluguel de painéis romanos vazados, trio de mesas de ferro,
                 arcos de balões e kits completos com montagem ao vivo no local.
               </p>
 
-              {/* Botões: largura total no mobile, lado a lado no sm+ */}
-              <div className="pointer-events-auto mt-6 flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:mt-7 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:gap-3">
+              {/* Botões mantidos exatamente como aprovados */}
+              <div className="pointer-events-auto mt-5 flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:mt-6 sm:w-auto sm:max-w-none sm:flex-row sm:flex-nowrap sm:items-center sm:gap-2.5">
                 <button
                   type="button"
                   onClick={onViewProjects}
-                  className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#C89F5D] bg-gradient-to-b from-[#F4DC9F] to-[#D9B166] px-5 py-3 text-sm font-bold text-[#2E2414] shadow-md transition-all hover:scale-[1.02] active:scale-95 xl:px-7 xl:py-3.5 xl:text-base">
+                  className="flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#C89F5D] bg-gradient-to-b from-[#F4DC9F] to-[#D9B166] px-4 py-2.5 text-xs font-bold text-[#2E2414] shadow-md transition-all hover:scale-[1.02] active:scale-95 sm:text-[13px] xl:px-5 xl:py-3 xl:text-sm">
                   <span>Montar Meu Kit</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => openWhatsApp("Gio Ateliê Design")}
-                  className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white/95 px-5 py-3 text-sm font-semibold text-stone-800 shadow-sm transition-all hover:bg-stone-50 xl:px-6 xl:py-3.5 xl:text-base">
-                  <MessageCircle className="h-4 w-4 text-emerald-600" />
+                  className="flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-stone-300 bg-white/95 px-4 py-2.5 text-xs font-semibold text-stone-800 shadow-sm transition-all hover:bg-stone-50 sm:text-[13px] xl:px-5 xl:py-3 xl:text-sm">
+                  <WhatsAppIcon className="h-4 w-4 shrink-0 xl:h-[18px] xl:w-[18px]" />
                   <span>Chamar no WhatsApp</span>
                 </button>
               </div>
 
-              <p className="pointer-events-auto mt-4 flex items-center justify-center gap-1.5 text-[11px] font-medium text-stone-600 sm:mt-5 sm:text-xs lg:justify-start xl:text-[13px]">
+              <p className="pointer-events-auto mt-3.5 flex items-center justify-center gap-1.5 text-[11px] font-medium text-stone-600 sm:mt-4 lg:justify-start xl:text-xs">
                 <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C89F5D]" />
                 <span>
-                  <strong>Holofote e balões interativos:</strong> passe o cursor
-                  para iluminar e clique nos balões para estourar!
+                  <strong>Holofote e balões interativos:</strong> clique nos
+                  balões para estourar!
                 </span>
               </p>
             </div>
 
-            {/* COLUNA DIREITA (Palco Unificado dos 3 Universos) */}
-            <div className="flex flex-col items-center justify-end self-end px-3 sm:px-8 lg:px-4 xl:px-6">
+            {/* PALCO DIREITA:
+                - Maior no notebook e no monitor 23"+ (min(55vw, 1080px))
+                - Sem encostar nos botões e com o arco 15 Anos alinhado na divisa Rosa / Terracota */}
+            <div className="pointer-events-auto relative mx-auto w-full max-w-[600px] px-2 sm:px-4 lg:absolute lg:bottom-4 lg:left-[69%] lg:mx-0 lg:w-[min(55vw,1050px)] lg:max-w-none lg:-translate-x-1/2 lg:px-0 xl:left-[68.5%] xl:w-[min(55vw,1080px)]">
               <motion.div
                 initial={{ opacity: 0, y: 18, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.55, ease: "easeOut" }}
-                className="pointer-events-auto relative w-full max-w-[540px] lg:max-w-[min(96%,940px)]">
+                className="relative w-full">
                 <div className="relative">
                   <img
                     src="/images/palco-inicio.png"
                     alt="Palco unificado Gio Ateliê Design: Infantil, 15 Anos e Adulto"
-                    className="relative z-10 h-auto w-full drop-shadow-[0_24px_38px_rgba(0,0,0,0.24)] select-none"
+                    className="relative z-10 h-auto w-full drop-shadow-[0_24px_40px_rgba(0,0,0,0.22)] select-none"
                   />
 
-                  {/* 3 Fatias clicáveis alinhadas sobre Mario World, 15 Anos e Adulto */}
+                  {/* 3 Fatias clicáveis sobre o palco */}
                   <div className="absolute inset-0 z-20 grid grid-cols-3">
                     {UNIVERSE_ORDER.map((id) => {
                       const u = UNIVERSES[id];
@@ -300,7 +383,7 @@ export function HeroAccordion({
                           type="button"
                           onClick={() => onSelectMode(id)}
                           title={`Abrir ${u.label}`}
-                          className="group relative flex cursor-pointer items-end justify-center pb-3 transition-all sm:pb-6">
+                          className="group relative flex cursor-pointer items-end justify-center pb-3 transition-all sm:pb-5">
                           <span className="translate-y-2 rounded-full bg-black/75 px-3 py-1 text-[11px] font-semibold text-white opacity-0 shadow-md backdrop-blur-sm transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
                             {u.emoji} {u.label}
                           </span>
@@ -310,8 +393,7 @@ export function HeroAccordion({
                   </div>
                 </div>
 
-                {/* Barra de montagem */}
-                <div className="relative z-20 mx-auto mt-2.5 w-fit max-w-full rounded-2xl border border-white/75 bg-white/92 px-3.5 py-2 text-center text-[11px] leading-snug font-medium text-stone-800 shadow-sm backdrop-blur-md sm:px-5 sm:text-xs xl:text-[13px] lg:whitespace-nowrap">
+                <div className="relative z-20 mx-auto mt-1.5 w-fit max-w-[96%] rounded-2xl border border-white/80 bg-white/92 px-3.5 py-2 text-center text-[11px] leading-snug font-medium text-stone-800 shadow-sm backdrop-blur-md sm:px-5 sm:text-xs xl:text-[13px] lg:whitespace-nowrap">
                   <strong>Montagem em tempo real:</strong> 1. Painel Romano → 2.
                   Trio de Mesas → 3. Arco de Balões → 4. Suportes
                 </div>
@@ -320,8 +402,8 @@ export function HeroAccordion({
           </div>
         </div>
       ) : (
-        /* ESTADOS 2 A 4: ABAS DESLIZANTES (ACCORDION DE 3 MODOS) */
-        <div className="relative flex w-full lg:min-h-[clamp(640px,84svh,920px)]">
+        /* ABAS DESLIZANTES (ACCORDION DE 3 MODOS) */
+        <div className="relative flex w-full lg:min-h-[clamp(640px,84svh,900px)]">
           {UNIVERSE_ORDER.map((id, idx) => {
             const u = UNIVERSES[id];
             const isSelected = activeMode === id;
@@ -354,7 +436,7 @@ export function HeroAccordion({
                 key={id}
                 layoutId={`panel-${id}`}
                 transition={{ type: "spring", stiffness: 260, damping: 28 }}
-                className={`relative flex flex-1 items-center pt-28 pb-10 sm:pt-32 lg:pt-28 ${u.expandedBg}`}>
+                className={`relative flex flex-1 items-center pt-32 pb-10 sm:pt-36 lg:pt-28 ${u.expandedBg}`}>
                 <StageSpotlights />
                 <InteractiveBalloons activeMode={activeMode} />
 
@@ -365,7 +447,7 @@ export function HeroAccordion({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -12 }}
                     transition={{ duration: 0.35 }}
-                    className="pointer-events-none relative z-20 mx-auto grid w-full max-w-[min(94%,1520px)] grid-cols-1 items-center gap-8 px-4 sm:px-8 lg:grid-cols-12 lg:gap-12">
+                    className="pointer-events-none relative z-20 mx-auto grid w-full max-w-[min(90%,1460px)] grid-cols-1 items-center gap-8 px-6 sm:px-10 lg:grid-cols-12 lg:gap-10 lg:pl-16">
                     <div className="pointer-events-auto flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white/90 px-3.5 py-1 text-[11px] font-bold tracking-wider text-stone-700 xl:text-xs">
                         <Sparkles className="h-3.5 w-3.5" />
@@ -373,7 +455,7 @@ export function HeroAccordion({
                       </span>
 
                       <h1
-                        className={`mt-4 text-[clamp(1.85rem,3.3vw,3.8rem)] leading-[1.1] font-extrabold text-stone-900 ${
+                        className={`mt-4 text-[clamp(1.75rem,3vw,3.45rem)] leading-[1.1] font-extrabold text-stone-900 ${
                           u.useEditorialFont ? "font-editorial" : ""
                         }`}>
                         <span className="block">
@@ -390,19 +472,19 @@ export function HeroAccordion({
                         </span>
                       </h1>
 
-                      <p className="mt-4 text-base font-semibold text-stone-800 xl:text-lg">
+                      <p className="mt-3.5 text-sm font-semibold text-stone-800 sm:text-base xl:text-lg">
                         {u.subtitle}
                       </p>
 
-                      <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base xl:text-[17px]">
+                      <p className="mt-2 max-w-xl text-xs leading-relaxed text-stone-600 sm:text-sm xl:text-base">
                         {u.description}
                       </p>
 
-                      <div className="mt-6 flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:mt-7 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:gap-3">
+                      <div className="mt-6 flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:gap-3">
                         <button
                           type="button"
                           onClick={onViewProjects}
-                          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold shadow-md transition-all hover:scale-[1.02] xl:px-7 xl:py-3.5 xl:text-base ${u.ctaButton}`}>
+                          className={`flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-2.5 text-xs font-bold shadow-md transition-all hover:scale-[1.02] sm:text-sm xl:px-6 xl:py-3 ${u.ctaButton}`}>
                           <span>{u.ctaLabel}</span>
                           <ArrowRight className="h-4 w-4" />
                         </button>
@@ -410,13 +492,13 @@ export function HeroAccordion({
                         <button
                           type="button"
                           onClick={() => openWhatsApp(u.label)}
-                          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-800 shadow-sm transition-all hover:bg-stone-50 xl:px-6 xl:py-3.5 xl:text-base">
-                          <MessageCircle className="h-4 w-4 text-emerald-600" />
+                          className="flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-stone-800 shadow-sm transition-all hover:bg-stone-50 sm:text-sm xl:px-5 xl:py-3">
+                          <WhatsAppIcon className="h-4 w-4 shrink-0" />
                           <span>Chamar no WhatsApp</span>
                         </button>
                       </div>
 
-                      <p className="mt-4 flex items-center gap-1.5 text-xs text-stone-500 xl:text-[13px]">
+                      <p className="mt-4 flex items-center gap-1.5 text-xs text-stone-500">
                         <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#C89F5D]" />
                         <span>{u.hint}</span>
                       </p>

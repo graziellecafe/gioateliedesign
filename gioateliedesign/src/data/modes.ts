@@ -62,7 +62,7 @@ export const UNIVERSES: Record<UniverseId, UniverseConfig> = {
     ctaButton:
       "bg-gradient-to-r from-[#2D9CDB] to-[#F2994A] text-white hover:brightness-105",
     accentColor: "#2D9CDB",
-    stageImage: "/images/palco-mario.jpg",
+    stageImage: "/images/palco-inicio.png",
     stageTag: "Super Mario World • Kit 5 Peças",
     categories: [
       "Todos",
@@ -95,7 +95,7 @@ export const UNIVERSES: Record<UniverseId, UniverseConfig> = {
     ctaButton:
       "bg-gradient-to-r from-[#D97C94] to-[#C89B6E] text-white hover:brightness-105",
     accentColor: "#D97C94",
-    stageImage: "/images/palco-15anos.jpg",
+    stageImage: "/images/palco-inicio.png",
     stageTag: "15 Anos Rose Gold • Neon 15",
     categories: ["Todos", "Rose Gold", "Jardim Encantado", "Noite Glam"],
   },
@@ -123,8 +123,8 @@ export const UNIVERSES: Record<UniverseId, UniverseConfig> = {
     ctaButton:
       "bg-gradient-to-r from-[#D9704A] to-[#C8964B] text-white hover:brightness-105",
     accentColor: "#D9704A",
-    stageImage: "/images/palco-tardezinha.jpg",
-    stageTag: "Adulto Celebre • Tardezinha & 50+",
+    stageImage: "/images/palco-inicio.png",
+    stageTag: "Adulto Celebre • Tardezinha & 50+ • Noivas",
     categories: [
       "Todos",
       "Tardezinha",
@@ -143,7 +143,7 @@ export const PROJECTS: ProjectItem[] = [
     title: "Super Mario World",
     subtitle: "Kit 5 Peças Completo • Montagem no Local",
     badge: "Mais Pedido",
-    image: "/images/palco-mario.jpg",
+    image: "/images/palco-inicio.png",
   },
   {
     id: "15-rose-gold",
@@ -152,7 +152,7 @@ export const PROJECTS: ProjectItem[] = [
     title: "15 Anos Rose Gold & Pérola",
     subtitle: "Painel Romano + Neon 15 + Mesas Douradas",
     badge: "Mais Pedido",
-    image: "/images/palco-15anos.jpg",
+    image: "/images/palco-inicio.png",
   },
   {
     id: "tardezinha-pagode",
@@ -161,15 +161,6 @@ export const PROJECTS: ProjectItem[] = [
     title: "Tardezinha & Pagodinho",
     subtitle: "Painel Terracota + Neon Celebre + Balões Sunset",
     badge: "Tendência",
-    image: "/images/palco-tardezinha.jpg",
-  },
-  {
-    id: "50-ouro-preto",
-    universe: "adulto",
-    category: "50/60/70+",
-    title: "Celebração 50/60/70+ Elegante",
-    subtitle: "Painel Romano + Neon + Balões Metálicos",
-    badge: "Luxo",
-    image: "/images/palco-50plus.jpg",
+    image: "/images/palco-inicio.png",
   },
 ];
