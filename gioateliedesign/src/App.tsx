@@ -1,0 +1,31 @@
+import { useState } from "react";
+import type { ModeId } from "./data/modes";
+import { Header } from "./components/Header";
+import { HeroAccordion } from "./components/HeroAccordion";
+import { ProjectsSection } from "./components/ProjectsSection";
+
+export function App() {
+  const [activeMode, setActiveMode] = useState<ModeId>("inicio");
+
+  const scrollToProjects = () => {
+    document.getElementById("projetos")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAF8F5] text-stone-900">
+      <Header activeMode={activeMode} onSelectMode={setActiveMode} />
+
+      <main>
+        <HeroAccordion
+          activeMode={activeMode}
+          onSelectMode={setActiveMode}
+          onViewProjects={scrollToProjects}
+        />
+
+        <ProjectsSection activeMode={activeMode} />
+      </main>
+    </div>
+  );
+}
+
+export default App;
