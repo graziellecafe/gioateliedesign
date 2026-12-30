@@ -14,13 +14,12 @@ export function ProjectsSection({ activeMode }: ProjectsSectionProps) {
     setSelectedCategory("Todos");
   }, [activeMode]);
 
-  const isDark = activeMode === "50plus";
   const currentUniverse =
     activeMode === "inicio" ? null : UNIVERSES[activeMode];
 
   const categories = currentUniverse
     ? currentUniverse.categories
-    : ["Todos", "Mario World", "Rose Gold", "Tardezinha", "50 Anos"];
+    : ["Todos", "Mario World", "Rose Gold", "Tardezinha", "50/60/70+"];
 
   const filteredProjects = PROJECTS.filter((project) => {
     const matchesUniverse =
@@ -40,50 +39,39 @@ export function ProjectsSection({ activeMode }: ProjectsSectionProps) {
   return (
     <section
       id="projetos"
-      className={`py-16 transition-colors duration-500 ${
-        isDark ? "bg-[#14120F] text-stone-100" : "bg-[#FAF8F5] text-stone-900"
-      }`}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      className="bg-[#FAF8F5] py-14 text-stone-900 sm:py-16">
+      <div className="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="text-center">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold tracking-wider uppercase ${
-              isDark
-                ? "bg-[#2A231B] text-[#F3D79B]"
-                : "bg-[#F4E9D8] text-[#8C6A34]"
-            }`}>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4E9D8] px-3.5 py-1 text-xs font-bold tracking-wider text-[#8C6A34] uppercase">
             <Sparkles className="h-3.5 w-3.5" />
             {currentUniverse
               ? `Catálogo • ${currentUniverse.label}`
               : "Catálogo de Projetos"}
           </span>
 
-          <h2 className="font-editorial mt-3 text-3xl font-bold sm:text-4xl">
+          <h2 className="font-editorial mt-3 text-2xl font-bold sm:text-4xl">
             {currentUniverse
               ? `Nossos Projetos de ${currentUniverse.label}`
               : "Nossos Projetos & Temas"}
           </h2>
-          <p
-            className={`mx-auto mt-2 max-w-2xl text-sm ${
-              isDark ? "text-stone-400" : "text-stone-600"
-            }`}>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-stone-600">
             Veja decorações montadas no local. Kits completos de 5 peças com
             painéis romanos, mesas de ferro e arcos de balões orgânicos.
           </p>
         </div>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-2">
+        <div className="mt-7 flex flex-wrap justify-center gap-2 sm:mt-8">
           {categories.map((cat) => {
             const active = selectedCategory === cat;
             return (
               <button
                 key={cat}
+                type="button"
                 onClick={() => setSelectedCategory(cat)}
                 className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
                   active
                     ? "bg-gradient-to-r from-[#E5C17B] to-[#C89F5D] text-[#1F1A14] shadow-sm"
-                    : isDark
-                      ? "border border-stone-700 bg-[#1F1B17] text-stone-300 hover:border-[#C89F5D]"
-                      : "border border-stone-200 bg-white text-stone-700 hover:border-[#C89F5D]"
+                    : "border border-stone-200 bg-white text-stone-700 hover:border-[#C89F5D]"
                 }`}>
                 {cat}
               </button>
@@ -91,7 +79,7 @@ export function ProjectsSection({ activeMode }: ProjectsSectionProps) {
           })}
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           {filteredProjects.map((item, idx) => (
             <motion.article
               key={item.id}
@@ -100,11 +88,7 @@ export function ProjectsSection({ activeMode }: ProjectsSectionProps) {
               viewport={{ once: true }}
               transition={{ duration: 0.35, delay: idx * 0.06 }}
               whileHover={{ y: -6 }}
-              className={`overflow-hidden rounded-2xl border shadow-sm transition-shadow hover:shadow-xl ${
-                isDark
-                  ? "border-stone-800 bg-[#1D1915]"
-                  : "border-stone-200/80 bg-white"
-              }`}>
+              className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm transition-shadow hover:shadow-xl">
               <div className="relative aspect-[4/3] w-full overflow-hidden">
                 <img
                   src={item.image}
@@ -118,14 +102,10 @@ export function ProjectsSection({ activeMode }: ProjectsSectionProps) {
 
               <div className="p-5">
                 <h3 className="text-base font-bold">{item.title}</h3>
-                <p
-                  className={`mt-1 text-xs ${
-                    isDark ? "text-stone-400" : "text-stone-500"
-                  }`}>
-                  {item.subtitle}
-                </p>
+                <p className="mt-1 text-xs text-stone-500">{item.subtitle}</p>
 
                 <button
+                  type="button"
                   onClick={() => handleQuote(item.title)}
                   className="mt-5 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#F4DC9F] to-[#D9B166] px-4 py-2.5 text-xs font-bold text-[#2E2414] transition-all hover:brightness-105">
                   <MessageCircle className="h-4 w-4" />

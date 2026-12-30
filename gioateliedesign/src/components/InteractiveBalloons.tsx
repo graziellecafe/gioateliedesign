@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties, MouseEvent } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { ModeId } from "../data/modes";
 
@@ -14,7 +14,7 @@ type BalloonVariant =
   | "amarelo"
   | "verde"
   | "dourado"
-  | "preto";
+  | "terracota";
 
 interface BalloonConfig {
   id: string;
@@ -44,7 +44,7 @@ const BALLOON_SRC: Record<BalloonVariant, string> = {
   amarelo: "/images/balao-amarelo.png",
   verde: "/images/balao-verde.png",
   dourado: "/images/balao-dourado.png",
-  preto: "/images/balao-preto.png",
+  terracota: "/images/balao-terracota.png",
 };
 
 const BALLOON_ALT: Record<BalloonVariant, string> = {
@@ -53,7 +53,7 @@ const BALLOON_ALT: Record<BalloonVariant, string> = {
   amarelo: "Balão amarelo interativo",
   verde: "Balão verde interativo",
   dourado: "Balão dourado interativo",
-  preto: "Balão preto interativo",
+  terracota: "Balão terracota interativo",
 };
 
 const BURST_PALETTES: Record<BalloonVariant, string[]> = {
@@ -62,69 +62,59 @@ const BURST_PALETTES: Record<BalloonVariant, string[]> = {
   amarelo: ["#FACC15", "#FDE047", "#F59E0B", "#FFFFFF", "#38BDF8"],
   verde: ["#22C55E", "#4ADE80", "#BBF7D0", "#FFFFFF", "#FDE047"],
   dourado: ["#FDE68A", "#D4AF37", "#F59E0B", "#FFFBEB", "#C89F5D"],
-  preto: ["#D4AF37", "#FDE68A", "#27272A", "#52525B", "#F59E0B"],
+  terracota: ["#D9704A", "#F59E0B", "#FDE68A", "#FFF7ED", "#B45309"],
 };
 
 const CONFETTI_BITS = [
   {
-    left: "14%",
+    left: "10%",
     top: "14%",
     color: "#38BDF8",
     w: 12,
     h: 5,
     dur: 5.5,
     delay: -1.2,
-    sway: 16,
+    sway: 14,
   },
   {
-    left: "42%",
+    left: "34%",
     top: "8%",
     color: "#FB7185",
     w: 9,
     h: 9,
     dur: 6.4,
     delay: -3.5,
-    sway: -14,
+    sway: -12,
   },
   {
-    left: "66%",
+    left: "52%",
     top: "18%",
     color: "#FACC15",
     w: 13,
     h: 5,
     dur: 5.9,
     delay: -2.1,
-    sway: 14,
+    sway: 12,
   },
   {
-    left: "26%",
+    left: "20%",
     top: "30%",
     color: "#4ADE80",
     w: 8,
     h: 8,
     dur: 7.1,
     delay: -4.2,
-    sway: -18,
+    sway: -14,
   },
   {
-    left: "80%",
+    left: "64%",
     top: "10%",
     color: "#F472B6",
     w: 11,
     h: 4,
     dur: 6.2,
     delay: -0.6,
-    sway: 12,
-  },
-  {
-    left: "54%",
-    top: "36%",
-    color: "#38BDF8",
-    w: 7,
-    h: 7,
-    dur: 6.8,
-    delay: -5.1,
-    sway: -10,
+    sway: 10,
   },
 ];
 
@@ -135,8 +125,6 @@ const GOLD_SPARKLES = [
   { right: "76%", top: "38%", size: 5, dur: 2.9, delay: -0.9 },
   { right: "22%", top: "52%", size: 5, dur: 3.3, delay: -1.8 },
   { right: "48%", top: "64%", size: 4, dur: 2.5, delay: -0.2 },
-  { right: "86%", top: "58%", size: 4, dur: 3.8, delay: -2.6 },
-  { right: "66%", top: "30%", size: 3, dur: 2.8, delay: -1.1 },
 ];
 
 const PARTICLE_INDICES = Array.from({ length: 14 }, (_, idx) => idx);
@@ -146,7 +134,7 @@ function getSideVariants(mode: ModeId): {
   right: BalloonVariant[];
 } {
   switch (mode) {
-    case "crianca":
+    case "infantil":
       return {
         left: ["azul", "rosa", "amarelo", "verde", "azul", "rosa"],
         right: ["amarelo", "verde", "azul", "rosa", "amarelo", "verde"],
@@ -156,35 +144,37 @@ function getSideVariants(mode: ModeId): {
         left: ["rosa", "dourado", "rosa", "dourado", "rosa", "dourado"],
         right: ["dourado", "rosa", "dourado", "rosa", "dourado", "rosa"],
       };
-    case "tardezinha":
+    case "adulto":
       return {
         left: [
-          "amarelo",
+          "terracota",
           "dourado",
           "amarelo",
+          "terracota",
           "dourado",
-          "amarelo",
-          "dourado",
+          "terracota",
         ],
         right: [
           "dourado",
-          "amarelo",
+          "terracota",
           "dourado",
           "amarelo",
+          "terracota",
           "dourado",
-          "amarelo",
         ],
-      };
-    case "50plus":
-      return {
-        left: ["dourado", "preto", "dourado", "preto", "dourado", "preto"],
-        right: ["dourado", "preto", "dourado", "preto", "dourado", "preto"],
       };
     case "inicio":
     default:
       return {
         left: ["azul", "rosa", "amarelo", "verde", "azul", "rosa"],
-        right: ["dourado", "preto", "dourado", "preto", "dourado", "preto"],
+        right: [
+          "dourado",
+          "terracota",
+          "dourado",
+          "amarelo",
+          "terracota",
+          "dourado",
+        ],
       };
   }
 }
@@ -262,44 +252,45 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
   }>(() => {
     const { left, right } = getSideVariants(activeMode);
 
+    // Mantidos encostados na borda esquerda para não invadir o título
     const leftList: BalloonConfig[] = [
       {
         id: "l-1",
         side: "left",
         variant: left[0],
-        left: "-6%",
-        top: "10%",
+        left: "-14%",
+        top: "6%",
         widthClass:
-          "w-[74px] sm:w-[92px] lg:w-[108px] xl:w-[126px] 2xl:w-[140px]",
+          "w-[56px] sm:w-[82px] lg:w-[98px] xl:w-[114px] 2xl:w-[128px]",
         duration: 10.6,
         initialDelay: -2.4,
-        drift: 10,
+        drift: 8,
         zIndex: 4,
       },
       {
         id: "l-2",
         side: "left",
         variant: left[1],
-        left: "26%",
-        top: "4%",
+        left: "16%",
+        top: "2%",
         widthClass:
-          "w-[68px] sm:w-[86px] lg:w-[102px] xl:w-[118px] 2xl:w-[132px]",
+          "w-[50px] sm:w-[76px] lg:w-[92px] xl:w-[106px] 2xl:w-[118px]",
         duration: 11.4,
         initialDelay: -5.8,
-        drift: -9,
+        drift: -7,
         zIndex: 3,
       },
       {
         id: "l-3",
         side: "left",
         variant: left[2],
-        left: "14%",
-        top: "28%",
+        left: "4%",
+        top: "26%",
         widthClass:
-          "w-[62px] sm:w-[80px] lg:w-[96px] xl:w-[112px] 2xl:w-[124px]",
+          "w-[52px] sm:w-[74px] lg:w-[88px] xl:w-[102px] 2xl:w-[114px]",
         duration: 9.8,
         initialDelay: -4.1,
-        drift: 11,
+        drift: 9,
         zIndex: 5,
         hideOnMobile: true,
       },
@@ -307,26 +298,27 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
         id: "l-4",
         side: "left",
         variant: left[3],
-        left: "-10%",
-        top: "32%",
+        left: "-18%",
+        top: "34%",
         widthClass:
-          "w-[64px] sm:w-[82px] lg:w-[94px] xl:w-[108px] 2xl:w-[120px]",
+          "w-[54px] sm:w-[76px] lg:w-[86px] xl:w-[98px] 2xl:w-[110px]",
         duration: 12.1,
         initialDelay: -8.2,
-        drift: 8,
+        drift: 7,
         zIndex: 2,
+        hideOnMobile: true,
       },
       {
         id: "l-5",
         side: "left",
         variant: left[4],
-        left: "44%",
+        left: "22%",
         top: "22%",
         widthClass:
-          "w-[60px] sm:w-[74px] lg:w-[86px] xl:w-[100px] 2xl:w-[112px]",
+          "w-[50px] sm:w-[68px] lg:w-[80px] xl:w-[92px] 2xl:w-[104px]",
         duration: 11.0,
         initialDelay: -6.9,
-        drift: -10,
+        drift: -8,
         zIndex: 2,
         hideOnMobile: true,
       },
@@ -334,13 +326,13 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
         id: "l-6",
         side: "left",
         variant: left[5],
-        left: "2%",
-        top: "46%",
+        left: "-4%",
+        top: "48%",
         widthClass:
-          "w-[62px] sm:w-[76px] lg:w-[88px] xl:w-[102px] 2xl:w-[114px]",
+          "w-[52px] sm:w-[70px] lg:w-[82px] xl:w-[94px] 2xl:w-[106px]",
         duration: 10.4,
         initialDelay: -9.0,
-        drift: 9,
+        drift: 8,
         zIndex: 3,
         hideOnMobile: true,
       },
@@ -351,23 +343,23 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
         id: "r-1",
         side: "right",
         variant: right[0],
-        right: "24%",
+        right: "20%",
         top: "2%",
         widthClass:
-          "w-[74px] sm:w-[92px] lg:w-[108px] xl:w-[126px] 2xl:w-[140px]",
+          "w-[54px] sm:w-[84px] lg:w-[102px] xl:w-[118px] 2xl:w-[132px]",
         duration: 10.4,
         initialDelay: -2.0,
-        drift: -10,
+        drift: -9,
         zIndex: 4,
       },
       {
         id: "r-2",
         side: "right",
         variant: right[1],
-        right: "-6%",
+        right: "-8%",
         top: "10%",
         widthClass:
-          "w-[72px] sm:w-[90px] lg:w-[106px] xl:w-[122px] 2xl:w-[138px]",
+          "w-[56px] sm:w-[82px] lg:w-[100px] xl:w-[114px] 2xl:w-[128px]",
         duration: 11.6,
         initialDelay: -6.1,
         drift: 8,
@@ -377,26 +369,27 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
         id: "r-3",
         side: "right",
         variant: right[2],
-        right: "8%",
+        right: "6%",
         top: "26%",
         widthClass:
-          "w-[66px] sm:w-[84px] lg:w-[100px] xl:w-[116px] 2xl:w-[128px]",
+          "w-[54px] sm:w-[78px] lg:w-[94px] xl:w-[108px] 2xl:w-[120px]",
         duration: 10.2,
         initialDelay: -4.4,
-        drift: -11,
+        drift: -10,
         zIndex: 5,
+        hideOnMobile: true,
       },
       {
         id: "r-4",
         side: "right",
         variant: right[3],
-        right: "-8%",
+        right: "-10%",
         top: "36%",
         widthClass:
-          "w-[64px] sm:w-[82px] lg:w-[96px] xl:w-[112px] 2xl:w-[124px]",
+          "w-[54px] sm:w-[76px] lg:w-[90px] xl:w-[104px] 2xl:w-[116px]",
         duration: 12.2,
         initialDelay: -8.6,
-        drift: -9,
+        drift: -8,
         zIndex: 2,
         hideOnMobile: true,
       },
@@ -404,13 +397,13 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
         id: "r-5",
         side: "right",
         variant: right[4],
-        right: "32%",
+        right: "28%",
         top: "22%",
         widthClass:
-          "w-[60px] sm:w-[76px] lg:w-[90px] xl:w-[104px] 2xl:w-[116px]",
+          "w-[52px] sm:w-[70px] lg:w-[84px] xl:w-[98px] 2xl:w-[108px]",
         duration: 11.2,
         initialDelay: -1.3,
-        drift: 10,
+        drift: 9,
         zIndex: 2,
         hideOnMobile: true,
       },
@@ -418,10 +411,10 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
         id: "r-6",
         side: "right",
         variant: right[5],
-        right: "2%",
+        right: "0%",
         top: "48%",
         widthClass:
-          "w-[62px] sm:w-[76px] lg:w-[90px] xl:w-[104px] 2xl:w-[116px]",
+          "w-[54px] sm:w-[72px] lg:w-[86px] xl:w-[98px] 2xl:w-[110px]",
         duration: 10.9,
         initialDelay: -7.4,
         drift: -8,
@@ -448,7 +441,7 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
   }, []);
 
   const handlePop = useCallback(
-    (e: MouseEvent<HTMLButtonElement>, balloon: BalloonConfig) => {
+    (e: PointerEvent<HTMLButtonElement>, balloon: BalloonConfig) => {
       e.stopPropagation();
       if (poppedIds[balloon.id]) return;
 
@@ -484,8 +477,9 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
     [poppedIds]
   );
 
-  const showColorConfetti = activeMode === "inicio" || activeMode === "crianca";
-  const showGoldSparkles = activeMode === "inicio" || activeMode === "50plus";
+  const showColorConfetti =
+    activeMode === "inicio" || activeMode === "infantil";
+  const showGoldSparkles = activeMode === "inicio" || activeMode === "adulto";
 
   const renderBalloon = (balloon: BalloonConfig) => {
     const isPopped = Boolean(poppedIds[balloon.id]);
@@ -510,7 +504,7 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
           {!isPopped && (
             <motion.button
               type="button"
-              onClick={(e) => handlePop(e, balloon)}
+              onPointerDown={(e) => handlePop(e, balloon)}
               title="Clique para estourar!"
               aria-label={`${BALLOON_ALT[balloon.variant]} - clique para estourar`}
               initial={{ scale: 0.3, opacity: 0 }}
@@ -539,9 +533,9 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
   return (
     <div
       ref={containerRef}
-      className="pointer-events-none absolute inset-0 z-[22] overflow-hidden">
-      {/* Bloco de balões ancorado no canto superior esquerdo */}
-      <div className="absolute top-0 left-0 h-[190px] w-[170px] sm:h-[260px] sm:w-[250px] lg:h-[310px] lg:w-[300px] xl:h-[360px] xl:w-[350px] 2xl:h-[400px] 2xl:w-[390px]">
+      className="pointer-events-none absolute inset-0 z-[15] overflow-hidden">
+      {/* Bloco de balões estreito e ancorado na borda esquerda */}
+      <div className="absolute top-12 left-0 h-[130px] w-[100px] sm:top-0 sm:h-[250px] sm:w-[165px] lg:h-[320px] lg:w-[195px] xl:h-[370px] xl:w-[225px] 2xl:h-[410px] 2xl:w-[250px]">
         {showColorConfetti &&
           CONFETTI_BITS.map((bit, idx) => {
             const confettiStyle: CSSWithVars = {
@@ -558,15 +552,15 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
               <span
                 key={`confetti-${idx}`}
                 style={confettiStyle}
-                className="absolute rounded-full opacity-80"
+                className="absolute hidden rounded-full opacity-80 sm:block"
               />
             );
           })}
         {leftBalloons.map(renderBalloon)}
       </div>
 
-      {/* Bloco de balões ancorado no canto superior direito */}
-      <div className="absolute top-0 right-0 h-[190px] w-[170px] sm:h-[260px] sm:w-[250px] lg:h-[330px] lg:w-[310px] xl:h-[390px] xl:w-[360px] 2xl:h-[430px] 2xl:w-[400px]">
+      {/* Bloco de balões ancorado na borda direita */}
+      <div className="absolute top-12 right-0 h-[130px] w-[105px] sm:top-0 sm:h-[250px] sm:w-[220px] lg:h-[330px] lg:w-[270px] xl:h-[390px] xl:w-[320px] 2xl:h-[430px] 2xl:w-[350px]">
         {showGoldSparkles &&
           GOLD_SPARKLES.map((spark, idx) => (
             <span
@@ -578,13 +572,13 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
                 height: `${spark.size}px`,
                 animation: `sparkleTwinkle ${spark.dur}s ease-in-out ${spark.delay}s infinite`,
               }}
-              className="absolute rounded-full bg-[#FDE68A] shadow-[0_0_10px_rgba(253,230,138,0.9)]"
+              className="absolute hidden rounded-full bg-[#FDE68A] shadow-[0_0_10px_rgba(253,230,138,0.9)] sm:block"
             />
           ))}
         {rightBalloons.map(renderBalloon)}
       </div>
 
-      {/* Efeitos de estouro */}
+      {/* Explosões de estouro */}
       {bursts.map((burst) => (
         <div
           key={burst.id}
