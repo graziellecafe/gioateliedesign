@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { ModeId } from "../data/modes";
 
 type CSSWithVars = CSSProperties & {
-  "--drift"?: string;
   "--sway"?: string;
   "--travel"?: string;
 };
@@ -24,9 +23,6 @@ interface EdgeBalloonConfig {
   topPct: number;
   sizePct: number;
   rotateDeg: number;
-  duration: number;
-  delay: number;
-  drift: number;
   zIndex: number;
 }
 
@@ -64,7 +60,6 @@ const BURST_PALETTES: Record<BalloonVariant, string[]> = {
   terracota: ["#D9704A", "#F59E0B", "#FDE68A", "#FFF7ED", "#B45309"],
 };
 
-/* Chuva densa de 50 papeizinhos (confetes + tirinhas) igual ao GIF */
 const CONFETTI_COLORS = [
   "#38BDF8",
   "#FB7185",
@@ -95,31 +90,61 @@ const FALLING_PAPERS = Array.from({ length: 50 }, (_, idx) => {
 
 const PARTICLE_INDICES = Array.from({ length: 14 }, (_, idx) => idx);
 
+type SixVariants = [
+  BalloonVariant,
+  BalloonVariant,
+  BalloonVariant,
+  BalloonVariant,
+  BalloonVariant,
+  BalloonVariant,
+];
+
 function getBouquetVariants(mode: ModeId): {
-  left: [BalloonVariant, BalloonVariant, BalloonVariant, BalloonVariant];
-  right: [BalloonVariant, BalloonVariant, BalloonVariant, BalloonVariant];
+  left: SixVariants;
+  right: SixVariants;
 } {
   switch (mode) {
     case "infantil":
       return {
-        left: ["azul", "rosa", "amarelo", "verde"],
-        right: ["amarelo", "azul", "rosa", "verde"],
+        left: ["azul", "rosa", "rosa", "amarelo", "verde", "azul"],
+        right: ["amarelo", "azul", "rosa", "verde", "amarelo", "azul"],
       };
     case "15anos":
       return {
-        left: ["rosa", "dourado", "rosa", "dourado"],
-        right: ["dourado", "rosa", "dourado", "rosa"],
+        left: ["rosa", "dourado", "rosa", "dourado", "rosa", "dourado"],
+        right: ["dourado", "rosa", "dourado", "rosa", "dourado", "rosa"],
       };
     case "adulto":
       return {
-        left: ["terracota", "dourado", "amarelo", "terracota"],
-        right: ["dourado", "terracota", "dourado", "terracota"],
+        left: [
+          "terracota",
+          "dourado",
+          "amarelo",
+          "terracota",
+          "dourado",
+          "terracota",
+        ],
+        right: [
+          "dourado",
+          "terracota",
+          "dourado",
+          "amarelo",
+          "terracota",
+          "dourado",
+        ],
       };
     case "inicio":
     default:
       return {
-        left: ["azul", "rosa", "amarelo", "verde"],
-        right: ["dourado", "terracota", "dourado", "terracota"],
+        left: ["azul", "rosa", "rosa", "amarelo", "verde", "azul"],
+        right: [
+          "dourado",
+          "terracota",
+          "dourado",
+          "amarelo",
+          "terracota",
+          "dourado",
+        ],
       };
   }
 }
@@ -198,105 +223,119 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
   }>(() => {
     const { left, right } = getBouquetVariants(activeMode);
 
+    // 6 balões bem unidos em um só buquê na borda esquerda (sem vãos entre eles)
     const leftList: EdgeBalloonConfig[] = [
       {
         id: "l-1",
         variant: left[0],
-        leftPct: 6,
+        leftPct: 10,
         topPct: 0,
-        sizePct: 58,
+        sizePct: 52,
         rotateDeg: 4,
-        duration: 3.9,
-        delay: -0.4,
-        drift: 3,
-        zIndex: 3,
+        zIndex: 4,
       },
       {
         id: "l-2",
         variant: left[1],
-        leftPct: 30,
-        topPct: 16,
-        sizePct: 54,
-        rotateDeg: 10,
-        duration: 4.3,
-        delay: -1.6,
-        drift: -3,
-        zIndex: 4,
+        leftPct: 34,
+        topPct: 8,
+        sizePct: 50,
+        rotateDeg: 14,
+        zIndex: 3,
       },
       {
         id: "l-3",
         variant: left[2],
-        leftPct: -10,
-        topPct: 26,
-        sizePct: 54,
-        rotateDeg: -5,
-        duration: 3.6,
-        delay: -2.2,
-        drift: 3,
-        zIndex: 5,
+        leftPct: -12,
+        topPct: 10,
+        sizePct: 50,
+        rotateDeg: -8,
+        zIndex: 3,
       },
       {
         id: "l-4",
         variant: left[3],
-        leftPct: 12,
-        topPct: 40,
+        leftPct: 4,
+        topPct: 18,
         sizePct: 52,
         rotateDeg: 6,
-        duration: 4.1,
-        delay: -0.9,
-        drift: -2,
         zIndex: 6,
+      },
+      {
+        id: "l-5",
+        variant: left[4],
+        leftPct: 26,
+        topPct: 24,
+        sizePct: 50,
+        rotateDeg: 16,
+        zIndex: 5,
+      },
+      {
+        id: "l-6",
+        variant: left[5],
+        leftPct: 8,
+        topPct: 33,
+        sizePct: 50,
+        rotateDeg: 10,
+        zIndex: 7,
       },
     ];
 
+    // 6 balões bem unidos em um só buquê na borda direita (espelho exato)
     const rightList: EdgeBalloonConfig[] = [
       {
         id: "r-1",
         variant: right[0],
-        leftPct: 36,
+        leftPct: 38,
         topPct: 0,
-        sizePct: 58,
+        sizePct: 52,
         rotateDeg: -4,
-        duration: 4.0,
-        delay: -0.8,
-        drift: -3,
-        zIndex: 3,
+        zIndex: 4,
       },
       {
         id: "r-2",
         variant: right[1],
-        leftPct: 14,
-        topPct: 16,
-        sizePct: 54,
-        rotateDeg: -10,
-        duration: 4.4,
-        delay: -2.0,
-        drift: 3,
-        zIndex: 4,
+        leftPct: 16,
+        topPct: 8,
+        sizePct: 50,
+        rotateDeg: -14,
+        zIndex: 3,
       },
       {
         id: "r-3",
         variant: right[2],
-        leftPct: 54,
-        topPct: 26,
-        sizePct: 54,
-        rotateDeg: 5,
-        duration: 3.7,
-        delay: -1.2,
-        drift: -3,
-        zIndex: 5,
+        leftPct: 62,
+        topPct: 10,
+        sizePct: 50,
+        rotateDeg: 8,
+        zIndex: 3,
       },
       {
         id: "r-4",
         variant: right[3],
-        leftPct: 32,
-        topPct: 40,
+        leftPct: 44,
+        topPct: 18,
         sizePct: 52,
         rotateDeg: -6,
-        duration: 4.2,
-        delay: -2.8,
-        drift: 2,
         zIndex: 6,
+      },
+      {
+        id: "r-5",
+        variant: right[4],
+        leftPct: 24,
+        topPct: 24,
+        sizePct: 50,
+        rotateDeg: -16,
+        zIndex: 5,
+      },
+      {
+        id: "r-6",
+        variant: right[5],
+        leftPct: 42,
+        topPct: 33,
+        sizePct: 50,
+        rotateDeg: -10,
+        zIndex: 7,
       },
     ];
 
@@ -367,7 +406,7 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
       style={{
         animation: `${
           side === "left" ? "bouquetSwayLeft" : "bouquetSwayRight"
-        } ${side === "left" ? 5.4 : 5.9}s ease-in-out ${
+        } ${side === "left" ? 5.6 : 6.1}s ease-in-out ${
           side === "left" ? "0s" : "-1.6s"
         } infinite`,
       }}>
@@ -375,17 +414,16 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
         const isPopped = Boolean(poppedIds[balloon.id]);
         const cycle = respawnCount[balloon.id] ?? 0;
 
-        const itemStyle: CSSWithVars = {
-          left: `${balloon.leftPct}%`,
-          top: `${balloon.topPct}%`,
-          width: `${balloon.sizePct}%`,
-          zIndex: balloon.zIndex,
-          "--drift": `${balloon.drift}px`,
-          animation: `balloonMicroBob ${balloon.duration}s ease-in-out ${balloon.delay}s infinite`,
-        };
-
         return (
-          <div key={balloon.id} style={itemStyle} className="absolute">
+          <div
+            key={balloon.id}
+            style={{
+              left: `${balloon.leftPct}%`,
+              top: `${balloon.topPct}%`,
+              width: `${balloon.sizePct}%`,
+              zIndex: balloon.zIndex,
+            }}
+            className="absolute">
             <AnimatePresence>
               {!isPopped && (
                 <motion.button
@@ -396,12 +434,12 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
                   aria-label={`${BALLOON_ALT[balloon.variant]} - clique para estourar`}
                   initial={
                     cycle === 0
-                      ? { scale: 0.78, opacity: 0, rotate: balloon.rotateDeg }
+                      ? { scale: 0.8, opacity: 0, rotate: balloon.rotateDeg }
                       : {
-                          scale: 0.32,
+                          scale: 0.35,
                           opacity: 0,
-                          x: side === "left" ? -28 : 28,
-                          y: 24,
+                          x: side === "left" ? -20 : 20,
+                          y: 18,
                           rotate: balloon.rotateDeg,
                         }
                   }
@@ -418,14 +456,14 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
                     opacity: 0,
                     transition: { duration: 0.13, ease: "easeOut" },
                   }}
-                  whileHover={{ scale: 1.09 }}
+                  whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.9 }}
                   className="pointer-events-auto block w-full cursor-pointer select-none border-0 bg-transparent p-0 focus:outline-none">
                   <img
                     src={BALLOON_SRC[balloon.variant]}
                     alt={BALLOON_ALT[balloon.variant]}
                     draggable={false}
-                    className="pointer-events-none block h-auto w-full drop-shadow-[0_12px_18px_rgba(0,0,0,0.2)] select-none"
+                    className="pointer-events-none block h-auto w-full drop-shadow-[0_10px_16px_rgba(0,0,0,0.2)] select-none"
                   />
                 </motion.button>
               )}
@@ -440,7 +478,7 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
     <div
       ref={containerRef}
       className="pointer-events-none absolute inset-0 z-[15] overflow-hidden">
-      {/* 1) Chuva densa de papeizinhos (confetes) caindo */}
+      {/* 1) Chuva densa de 50 papeizinhos (confetes) caindo */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {FALLING_PAPERS.map((paper, idx) => {
           const paperStyle: CSSWithVars = {
@@ -471,7 +509,7 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
           style={
             {
               right: "16%",
-              top: "23%",
+              top: "25%",
               "--travel": "-360px",
               animation: "shootingStarLeft 6.6s ease-in-out -1.2s infinite",
             } as CSSWithVars
@@ -500,7 +538,7 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
           style={
             {
               right: "10%",
-              top: "37%",
+              top: "39%",
               "--travel": "-440px",
               animation: "shootingStarLeft 8.2s ease-in-out -5.0s infinite",
             } as CSSWithVars
@@ -523,13 +561,13 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
         </div>
       </div>
 
-      {/* 3) Buquê surgindo direto da borda esquerda */}
-      <div className="absolute top-14 -left-7 h-[135px] w-[96px] sm:top-5 sm:-left-6 sm:h-[210px] sm:w-[148px] lg:top-6 lg:-left-7 lg:h-[245px] lg:w-[170px] xl:h-[285px] xl:w-[198px] 2xl:h-[325px] 2xl:w-[225px]">
+      {/* 3) Buquê unido de 6 balões surgindo da borda esquerda */}
+      <div className="absolute top-12 -left-5 h-[145px] w-[106px] sm:top-2 sm:-left-5 sm:h-[235px] sm:w-[172px] lg:top-2 lg:-left-6 lg:h-[275px] lg:w-[200px] xl:h-[315px] xl:w-[228px] 2xl:h-[345px] 2xl:w-[250px]">
         {renderBouquet(leftBouquet, "left")}
       </div>
 
-      {/* 4) Buquê surgindo direto da borda direita */}
-      <div className="absolute top-14 -right-7 h-[135px] w-[96px] sm:top-5 sm:-right-6 sm:h-[210px] sm:w-[148px] lg:top-6 lg:-right-7 lg:h-[245px] lg:w-[170px] xl:h-[285px] xl:w-[198px] 2xl:h-[325px] 2xl:w-[225px]">
+      {/* 4) Buquê unido de 6 balões surgindo da borda direita */}
+      <div className="absolute top-12 -right-5 h-[145px] w-[106px] sm:top-2 sm:-right-5 sm:h-[235px] sm:w-[172px] lg:top-2 lg:-right-6 lg:h-[275px] lg:w-[200px] xl:h-[315px] xl:w-[228px] 2xl:h-[345px] 2xl:w-[250px]">
         {renderBouquet(rightBouquet, "right")}
       </div>
 

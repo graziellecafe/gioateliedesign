@@ -1,10 +1,37 @@
 import { useState } from "react";
-import { Menu, MessageCircle, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import type { ModeId } from "../data/modes";
 
 interface HeaderProps {
   activeMode: ModeId;
   onSelectMode: (mode: ModeId) => void;
+}
+
+/** Ícone do WhatsApp estilizado em dourado escuro para o botão do cabeçalho */
+function GoldWhatsAppIcon({
+  className = "h-4 w-4 shrink-0",
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      aria-hidden="true">
+      <path
+        d="M12 2.25A9.75 9.75 0 0 0 3.63 17.02L2.25 21.75l4.86-1.35A9.75 9.75 0 1 0 12 2.25Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.4 8.65c-.2-.45-.4-.46-.6-.47h-.5c-.2 0-.5.08-.76.36-.26.28-.98.96-.98 2.34s1 2.71 1.15 2.9c.14.19 1.94 3.1 4.8 4.22 2.38.94 2.86.75 3.38.7.52-.05 1.66-.68 1.9-1.33.23-.66.23-1.22.16-1.34-.07-.12-.26-.19-.54-.33-.28-.14-1.66-.82-1.92-.91-.26-.1-.45-.14-.63.14-.19.28-.73.91-.89 1.1-.16.19-.33.21-.61.07-.28-.14-1.19-.44-2.27-1.4-.84-.75-1.4-1.67-1.57-1.95-.16-.28-.02-.43.12-.57.13-.13.28-.33.42-.49.14-.16.19-.28.28-.47.1-.19.05-.35-.02-.49-.07-.14-.62-1.52-.86-2.08Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
 }
 
 export function Header({ activeMode, onSelectMode }: HeaderProps) {
@@ -96,10 +123,10 @@ export function Header({ activeMode, onSelectMode }: HeaderProps) {
           <button
             type="button"
             onClick={() => scrollTo("projetos")}
-            className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#C89F5D]/70 bg-gradient-to-b from-[#F4DC9F] to-[#D9B166] px-3 py-2 text-xs font-semibold text-[#2E2414] shadow-sm transition-all hover:brightness-105 active:scale-95 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm">
+            className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#C89F5D]/80 bg-gradient-to-b from-[#F4DC9F] to-[#D9B166] px-3 py-2 text-xs font-semibold text-[#2E2414] shadow-sm transition-all hover:brightness-105 active:scale-95 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm">
             <span className="sm:hidden">Orçamento</span>
             <span className="hidden sm:inline">Fazer Orçamento</span>
-            <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <GoldWhatsAppIcon className="h-4 w-4 shrink-0 text-[#6B4E1B] sm:h-[18px] sm:w-[18px]" />
           </button>
 
           {/* Menu Mobile / Tablet */}

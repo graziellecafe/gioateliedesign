@@ -228,9 +228,9 @@ export function HeroAccordion({
         className="pointer-events-none absolute inset-0 z-[14] hidden transition-opacity duration-300 lg:block"
       />
 
-      {/* Barra Flutuante dos 3 Modos */}
-      <div className="pointer-events-none absolute inset-x-0 top-12 z-40 flex flex-col items-center px-3 sm:top-11 sm:px-4">
-        <div className="pointer-events-auto flex max-w-full items-center justify-center gap-1 rounded-2xl border border-white/85 bg-white/94 p-1 shadow-lg backdrop-blur-md sm:gap-1.5 sm:p-1.5">
+      {/* Modal Externo com 3 Pequenos Modais Internos em Rosa Suave (abaixo do holofote do meio) */}
+      <div className="pointer-events-none absolute inset-x-0 top-[70px] z-40 flex flex-col items-center px-3 sm:top-[76px] sm:px-4">
+        <div className="pointer-events-auto flex max-w-full items-center justify-center gap-1.5 rounded-2xl border border-white/90 bg-white/88 p-1.5 shadow-[0_8px_24px_rgba(140,106,52,0.12)] backdrop-blur-md sm:gap-2 sm:p-2">
           {UNIVERSE_ORDER.map((id) => {
             const u = UNIVERSES[id];
             const isSelected = activeMode === id;
@@ -239,10 +239,10 @@ export function HeroAccordion({
                 key={id}
                 type="button"
                 onClick={() => onSelectMode(id)}
-                className={`relative flex cursor-pointer items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm ${
+                className={`relative flex cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-all sm:gap-1.5 sm:px-4 sm:py-2 sm:text-sm ${
                   isSelected
-                    ? "text-white"
-                    : "text-stone-700 hover:bg-stone-100/85"
+                    ? "border-transparent text-white"
+                    : "border-[#F0C2D0] bg-[#FCEFF3]/90 text-stone-800 shadow-[0_1px_2px_rgba(217,124,148,0.12)] hover:border-[#E4A7BA] hover:bg-[#FAE2EA]"
                 }`}>
                 {isSelected && (
                   <motion.span
@@ -296,12 +296,12 @@ export function HeroAccordion({
           {/* Holofotes físicos girando com luz */}
           <StageSpotlights />
 
-          {/* Balões saindo das laterais + chuva densa de papeizinhos + estrela da direita p/ esquerda */}
+          {/* 6 balões unidos em cada lateral + 50 papeizinhos + estrela da direita p/ esquerda */}
           <InteractiveBalloons activeMode={activeMode} />
 
           {/* Conteúdo principal */}
-          <div className="pointer-events-none relative z-20 flex flex-1 flex-col justify-between gap-6 pt-32 pb-6 sm:pt-36 lg:flex-row lg:items-center lg:pt-28 lg:pb-8">
-            {/* ESQUERDA: Parágrafo flui do azul para o rosa claro sem encostar no palco */}
+          <div className="pointer-events-none relative z-20 flex flex-1 flex-col justify-between gap-6 pt-40 pb-6 sm:pt-44 lg:flex-row lg:items-center lg:pt-36 lg:pb-8">
+            {/* ESQUERDA */}
             <div className="flex w-full flex-col items-center justify-center px-5 text-center sm:px-10 lg:w-[46%] lg:items-start lg:pr-2 lg:pl-[clamp(4rem,6.2vw,8.25rem)] lg:text-left">
               <h1 className="pointer-events-auto text-[clamp(1.75rem,2.75vw,3.55rem)] leading-[1.09] font-extrabold tracking-tight text-stone-900">
                 <span className="block sm:whitespace-nowrap">
@@ -318,18 +318,19 @@ export function HeroAccordion({
                 </span>
               </h1>
 
-              <p className="pointer-events-auto mt-3.5 w-fit max-w-full rounded-full border border-stone-200/90 bg-white/92 px-3.5 py-1.5 text-[11px] font-medium text-stone-700 shadow-xs backdrop-blur-sm sm:mt-4 sm:text-xs xl:text-[13.5px]">
-                Infantil, 15 Anos e Adulto: cenários completos feitos para
-                encantar.
+              {/* Pílula transparente com letra menor pegando as cores azul e rosa claro ao fundo */}
+              <p className="pointer-events-auto mt-3.5 w-fit max-w-full rounded-full border border-stone-500/25 bg-transparent px-3.5 py-1 text-[10.5px] font-medium text-stone-700 sm:mt-4 sm:text-[11.5px] xl:text-[12.5px]">
+                Do infantil aos 15 anos, da festa a comemoração, mude o clima do
+                site em um clique
               </p>
 
-              {/* Largura ampliada para cruzar da faixa azul para a rosa claro */}
+              {/* Parágrafo fluindo da faixa azul para a rosa claro */}
               <p className="pointer-events-auto mt-3 max-w-[clamp(22rem,35vw,41rem)] text-xs leading-relaxed text-stone-700 sm:mt-3.5 sm:text-sm xl:text-[15.5px]">
                 Aluguel de painéis romanos vazados, trio de mesas de ferro,
                 arcos de balões e kits completos com montagem ao vivo no local.
               </p>
 
-              {/* Botões mantidos exatamente como aprovados */}
+              {/* Botões */}
               <div className="pointer-events-auto mt-5 flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:mt-6 sm:w-auto sm:max-w-none sm:flex-row sm:flex-nowrap sm:items-center sm:gap-2.5">
                 <button
                   type="button"
@@ -357,9 +358,7 @@ export function HeroAccordion({
               </p>
             </div>
 
-            {/* PALCO DIREITA:
-                - Maior no notebook e no monitor 23"+ (min(55vw, 1080px))
-                - Sem encostar nos botões e com o arco 15 Anos alinhado na divisa Rosa / Terracota */}
+            {/* PALCO DIREITA */}
             <div className="pointer-events-auto relative mx-auto w-full max-w-[600px] px-2 sm:px-4 lg:absolute lg:bottom-4 lg:left-[69%] lg:mx-0 lg:w-[min(55vw,1050px)] lg:max-w-none lg:-translate-x-1/2 lg:px-0 xl:left-[68.5%] xl:w-[min(55vw,1080px)]">
               <motion.div
                 initial={{ opacity: 0, y: 18, scale: 0.98 }}
@@ -436,7 +435,7 @@ export function HeroAccordion({
                 key={id}
                 layoutId={`panel-${id}`}
                 transition={{ type: "spring", stiffness: 260, damping: 28 }}
-                className={`relative flex flex-1 items-center pt-32 pb-10 sm:pt-36 lg:pt-28 ${u.expandedBg}`}>
+                className={`relative flex flex-1 items-center pt-40 pb-10 sm:pt-44 lg:pt-36 ${u.expandedBg}`}>
                 <StageSpotlights />
                 <InteractiveBalloons activeMode={activeMode} />
 
