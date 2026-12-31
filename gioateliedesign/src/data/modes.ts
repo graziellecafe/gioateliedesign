@@ -28,10 +28,14 @@ export interface UniverseConfig {
   expandedBg: string;
   tabBg: string;
   tabText: string;
+  tabFadeColor: string;
+  tabPreviewImage: string;
+  tabPreviewPosition: string;
   pillActive: string;
   ctaButton: string;
   accentColor: string;
   stageImage: string;
+  stageTransparent?: boolean;
   stageTag: string;
   categories: string[];
 }
@@ -54,15 +58,19 @@ export const UNIVERSES: Record<UniverseId, UniverseConfig> = {
     hint: "Passe o mouse nas letras e clique nos balões para estourar!",
     useEditorialFont: false,
     stripBg: "bg-gradient-to-b from-[#DDF1FF] via-[#EDF7FF] to-[#F7FBFF]",
-    expandedBg: "bg-gradient-to-br from-[#DDF1FF] via-[#F4FAFF] to-[#FFF9EE]",
+    expandedBg: "bg-gradient-to-br from-[#D8EEFF] via-[#ECF6FF] to-[#F7FBFF]",
     tabBg: "bg-[#DCEFFF]",
     tabText: "text-[#1E4E79]",
+    tabFadeColor: "#DCEFFF",
+    tabPreviewImage: "/images/palco-inicio.png",
+    tabPreviewPosition: "19% 78%",
     pillActive:
       "bg-gradient-to-r from-[#2D9CDB] to-[#F2994A] text-white shadow-md",
     ctaButton:
       "bg-gradient-to-r from-[#2D9CDB] to-[#F2994A] text-white hover:brightness-105",
     accentColor: "#2D9CDB",
-    stageImage: "/images/palco-inicio.png",
+    stageImage: "/images/palco-mario.png",
+    stageTransparent: true,
     stageTag: "Super Mario World • Kit 5 Peças",
     categories: [
       "Todos",
@@ -90,6 +98,9 @@ export const UNIVERSES: Record<UniverseId, UniverseConfig> = {
     expandedBg: "bg-gradient-to-br from-[#FCE8EF] via-[#FFF4F7] to-[#F9E6DF]",
     tabBg: "bg-[#F8D8E3]",
     tabText: "text-[#7A354E]",
+    tabFadeColor: "#F8D8E3",
+    tabPreviewImage: "/images/palco-inicio.png",
+    tabPreviewPosition: "45% 78%",
     pillActive:
       "bg-gradient-to-r from-[#D97C94] to-[#E5B887] text-white shadow-md",
     ctaButton:
@@ -118,13 +129,16 @@ export const UNIVERSES: Record<UniverseId, UniverseConfig> = {
     expandedBg: "bg-gradient-to-br from-[#FBE9D7] via-[#FFF4E8] to-[#F4CFAF]",
     tabBg: "bg-[#D89572]",
     tabText: "text-white",
+    tabFadeColor: "#D89572",
+    tabPreviewImage: "/images/palco-inicio.png",
+    tabPreviewPosition: "78% 78%",
     pillActive:
       "bg-gradient-to-r from-[#D9704A] to-[#E5A952] text-white shadow-md",
     ctaButton:
       "bg-gradient-to-r from-[#D9704A] to-[#C8964B] text-white hover:brightness-105",
     accentColor: "#D9704A",
     stageImage: "/images/palco-inicio.png",
-    stageTag: "Adulto Celebre • Tardezinha & 50+ • Noivas",
+    stageTag: "Adulto Celebre • Tardezinha & 50+",
     categories: [
       "Todos",
       "Tardezinha",
@@ -143,7 +157,7 @@ export const PROJECTS: ProjectItem[] = [
     title: "Super Mario World",
     subtitle: "Kit 5 Peças Completo • Montagem no Local",
     badge: "Mais Pedido",
-    image: "/images/palco-inicio.png",
+    image: "/images/palco-mario.jpg",
   },
   {
     id: "15-rose-gold",

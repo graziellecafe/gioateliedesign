@@ -275,7 +275,7 @@ export function HeroAccordion({
         </p>
       </div>
 
-      {/* ESTADO 1: PÁGINA INICIAL */}
+      {/* ESTADO 1: PÁGINA INICIAL (INTACTO) */}
       {isHome ? (
         <div className="relative flex w-full flex-col lg:min-h-[clamp(640px,84svh,900px)]">
           {/* 3 Faixas verticais iguais: Azul (0-33.3%), Rosa (33.3-66.6%), Terracota (66.6-100%) */}
@@ -401,7 +401,7 @@ export function HeroAccordion({
           </div>
         </div>
       ) : (
-        /* ABAS DESLIZANTES (ACCORDION DE 3 MODOS) */
+        /* ABAS DESLIZANTES (ACCORDION DE 3 MODOS — ARCOS ALINHADOS NA MESMA LINHA DO PALCO DO MARIO) */
         <div className="relative flex w-full lg:min-h-[clamp(640px,84svh,900px)]">
           {UNIVERSE_ORDER.map((id, idx) => {
             const u = UNIVERSES[id];
@@ -416,16 +416,46 @@ export function HeroAccordion({
                   layoutId={`panel-${id}`}
                   onClick={() => onSelectMode(id)}
                   transition={{ type: "spring", stiffness: 260, damping: 28 }}
-                  className={`hidden cursor-pointer flex-col items-center justify-center gap-4 border-x border-black/10 px-2 pt-24 transition-all hover:brightness-95 md:flex md:w-14 lg:w-16 xl:w-[72px] ${u.tabBg} ${u.tabText}`}>
-                  <span className="text-lg">{u.emoji}</span>
-                  <span className="[writing-mode:vertical-rl] rotate-180 text-xs font-bold tracking-[0.2em]">
-                    {u.shortLabel}
-                  </span>
-                  {isLeftCollapsed ? (
-                    <ChevronRight className="h-4 w-4 opacity-70" />
-                  ) : (
-                    <ChevronLeft className="h-4 w-4 opacity-70" />
-                  )}
+                  className={`group relative hidden cursor-pointer flex-col overflow-hidden border-l border-white/75 transition-all hover:brightness-95 md:flex md:w-[58px] lg:w-[66px] xl:w-[74px] ${u.tabBg} ${u.tabText}`}>
+                  {/* Topo: emoji + título vertical */}
+                  <div className="relative z-10 flex flex-col items-center gap-2.5 pt-6 lg:pt-7">
+                    <span className="text-xl drop-shadow-xs">{u.emoji}</span>
+                    <span className="[writing-mode:vertical-rl] text-xs font-bold tracking-[0.2em]">
+                      {u.shortLabel}
+                    </span>
+                  </div>
+
+                  {/* Setinha indicando "abrir" logo acima do arco */}
+                  <div className="relative z-10 mt-auto mb-3 flex justify-center transition-transform duration-300 group-hover:-translate-x-0.5">
+                    {isLeftCollapsed ? (
+                      <ChevronRight
+                        className="h-4 w-4 opacity-90"
+                        strokeWidth={2.3}
+                      />
+                    ) : (
+                      <ChevronLeft
+                        className="h-4 w-4 opacity-90"
+                        strokeWidth={2.3}
+                      />
+                    )}
+                  </div>
+
+                  {/* Prévia do arco ocupando ~54% da coluna, alinhada na mesma linha do palco do Mario */}
+                  <div className="relative mb-[72px] h-[54%] w-full overflow-hidden lg:mb-[82px]">
+                    <img
+                      src={u.tabPreviewImage}
+                      alt={`Prévia do arco ${u.label}`}
+                      draggable={false}
+                      style={{ objectPosition: u.tabPreviewPosition }}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 select-none"
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-x-0 top-0 h-10"
+                      style={{
+                        background: `linear-gradient(180deg, ${u.tabFadeColor} 0%, transparent 100%)`,
+                      }}
+                    />
+                  </div>
                 </motion.button>
               );
             }
@@ -435,7 +465,8 @@ export function HeroAccordion({
                 key={id}
                 layoutId={`panel-${id}`}
                 transition={{ type: "spring", stiffness: 260, damping: 28 }}
-                className={`relative flex flex-1 items-center pt-40 pb-10 sm:pt-44 lg:pt-36 ${u.expandedBg}`}>
+                className={`relative flex flex-1 items-end overflow-hidden pt-40 pb-6 sm:pt-44 lg:pt-36 lg:pb-8 ${u.expandedBg}`}>
+                {/* Holofotes e os 6 balões interativos que estouram dos dois lados */}
                 <StageSpotlights />
                 <InteractiveBalloons activeMode={activeMode} />
 
@@ -446,15 +477,16 @@ export function HeroAccordion({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -12 }}
                     transition={{ duration: 0.35 }}
-                    className="pointer-events-none relative z-20 mx-auto grid w-full max-w-[min(90%,1460px)] grid-cols-1 items-center gap-8 px-6 sm:px-10 lg:grid-cols-12 lg:gap-10 lg:pl-16">
-                    <div className="pointer-events-auto flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left">
+                    className="pointer-events-none relative z-20 mx-auto grid w-full max-w-[min(96%,1640px)] grid-cols-1 items-center gap-6 px-5 sm:px-10 lg:grid-cols-12 lg:items-end lg:gap-4 lg:pr-4 lg:pl-[clamp(3.75rem,5.8vw,7.5rem)] xl:pr-6">
+                    {/* ESQUERDA: Texto (5 colunas no desktop) */}
+                    <div className="pointer-events-auto flex flex-col items-center text-center lg:col-span-5 lg:self-center lg:items-start lg:pb-8 lg:text-left">
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white/90 px-3.5 py-1 text-[11px] font-bold tracking-wider text-stone-700 xl:text-xs">
                         <Sparkles className="h-3.5 w-3.5" />
                         {u.badge}
                       </span>
 
                       <h1
-                        className={`mt-4 text-[clamp(1.75rem,3vw,3.45rem)] leading-[1.1] font-extrabold text-stone-900 ${
+                        className={`mt-4 text-[clamp(1.75rem,2.9vw,3.55rem)] leading-[1.09] font-extrabold text-stone-900 ${
                           u.useEditorialFont ? "font-editorial" : ""
                         }`}>
                         <span className="block">
@@ -475,23 +507,23 @@ export function HeroAccordion({
                         {u.subtitle}
                       </p>
 
-                      <p className="mt-2 max-w-xl text-xs leading-relaxed text-stone-600 sm:text-sm xl:text-base">
+                      <p className="mt-2 max-w-lg text-xs leading-relaxed text-stone-600 sm:text-sm xl:text-[15.5px]">
                         {u.description}
                       </p>
 
-                      <div className="mt-6 flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:gap-3">
+                      <div className="mt-6 flex w-full max-w-sm flex-col items-stretch gap-2.5 sm:w-auto sm:max-w-none sm:flex-row sm:flex-nowrap sm:items-center sm:gap-2.5">
                         <button
                           type="button"
                           onClick={onViewProjects}
-                          className={`flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-2.5 text-xs font-bold shadow-md transition-all hover:scale-[1.02] sm:text-sm xl:px-6 xl:py-3 ${u.ctaButton}`}>
+                          className={`flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-2.5 text-xs font-bold shadow-md transition-all hover:scale-[1.02] sm:text-[13px] xl:px-6 xl:py-3 xl:text-sm ${u.ctaButton}`}>
                           <span>{u.ctaLabel}</span>
-                          <ArrowRight className="h-4 w-4" />
+                          <ArrowRight className="h-4 w-4 shrink-0" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => openWhatsApp(u.label)}
-                          className="flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-stone-800 shadow-sm transition-all hover:bg-stone-50 sm:text-sm xl:px-5 xl:py-3">
+                          className="flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-xs font-semibold text-stone-800 shadow-sm transition-all hover:bg-stone-50 sm:text-[13px] xl:px-5 xl:py-3 xl:text-sm">
                           <WhatsAppIcon className="h-4 w-4 shrink-0" />
                           <span>Chamar no WhatsApp</span>
                         </button>
@@ -503,22 +535,44 @@ export function HeroAccordion({
                       </p>
                     </div>
 
-                    <div className="pointer-events-auto lg:col-span-6">
-                      <div className="overflow-hidden rounded-3xl border border-white bg-white/85 p-2.5 shadow-2xl backdrop-blur-md sm:p-3 xl:p-4">
-                        <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl">
+                    {/* DIREITA: Palco ampliado (7 colunas no desktop, base alinhada às faixas laterais) */}
+                    <div className="pointer-events-auto lg:col-span-7">
+                      {u.stageTransparent ? (
+                        <div className="relative mx-auto flex w-full max-w-[640px] flex-col items-center lg:max-w-[940px]">
                           <img
                             src={u.stageImage}
                             alt={u.stageTag}
-                            className="h-full w-full object-cover"
+                            draggable={false}
+                            className="relative z-10 h-auto w-full origin-bottom scale-[1.05] drop-shadow-[0_24px_38px_rgba(30,78,121,0.18)] select-none lg:scale-[1.12]"
                           />
-                        </div>
 
-                        <div className="mt-3 rounded-xl bg-stone-100/90 px-4 py-2 text-center text-[11px] text-stone-700 sm:text-xs xl:text-[13px]">
-                          <strong>Montagem em tempo real:</strong> 1. Painel
-                          Romano → 2. Trio de Mesas → 3. Arco de Balões → 4.
-                          Suportes
+                          <div className="relative z-20 mt-2 text-center text-[11px] leading-snug text-stone-700 sm:text-xs xl:text-[13px] lg:whitespace-nowrap">
+                            <strong className="block font-bold text-stone-900">
+                              Montagem em tempo real:
+                            </strong>
+                            <span>
+                              1. Painel Romano → 2. Trio de Mesas → 3. Arco de
+                              Balões → 4. Suportes
+                            </span>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="overflow-hidden rounded-3xl border border-white bg-white/85 p-2.5 shadow-2xl backdrop-blur-md sm:p-3 xl:p-4">
+                          <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl">
+                            <img
+                              src={u.stageImage}
+                              alt={u.stageTag}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+
+                          <div className="mt-3 rounded-xl bg-stone-100/90 px-4 py-2 text-center text-[11px] text-stone-700 sm:text-xs xl:text-[13px]">
+                            <strong>Montagem em tempo real:</strong> 1. Painel
+                            Romano → 2. Trio de Mesas → 3. Arco de Balões → 4.
+                            Suportes
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 </AnimatePresence>
