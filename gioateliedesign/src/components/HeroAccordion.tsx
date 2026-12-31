@@ -213,10 +213,32 @@ function SpotlightFixture({
 }
 
 /**
- * Holofotes em todas as telas: um no alto à esquerda (ao lado de "Infantil")
- * e outro no alto à direita (perto de "Início"), nunca sobre o modal central.
+ * Holofotes:
+ * - No modo "adulto", vêm bem das laterais esquerda (↘) e direita (↙) iluminando o palco.
+ * - Nos demais modos, mantêm o posicionamento superior lateral sem cobrir o modal.
  */
-function StageSpotlights() {
+function StageSpotlights({ mode = "inicio" }: { mode?: ModeId }) {
+  if (mode === "adulto") {
+    return (
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[12] h-full overflow-hidden">
+        <SpotlightFixture
+          positionClass="left-[4%] sm:left-[6%] lg:left-[5%]"
+          angles={[-42, -26, -42]}
+          duration={6.8}
+          isWarmGold
+        />
+
+        <SpotlightFixture
+          positionClass="right-[4%] sm:right-[6%] lg:right-[5%]"
+          angles={[44, 28, 44]}
+          duration={7.4}
+          delay={0.6}
+          isWarmGold
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-[12] h-full overflow-hidden">
       <SpotlightFixture
@@ -255,7 +277,7 @@ function getPageDirection(prevMode: ModeId, nextMode: ModeId): "ltr" | "rtl" {
 
 /**
  * Folha de caderno restrita APENAS ao quadrante do HeroAccordion (absolute inset-0).
- * Duração de 3.75s (+2s em relação ao 1.75s anterior) para testar o movimento.
+ * Ajuste o valor de `duration` abaixo para calibrar a velocidade da folheada.
  */
 function NotebookPageTurnOverlay({ turn }: { turn: TurnEffect | null }) {
   if (!turn || turn.seq === 0) return null;
@@ -286,7 +308,6 @@ function NotebookPageTurnOverlay({ turn }: { turn: TurnEffect | null }) {
           style={{
             flexDirection: isLtr ? "row" : "row-reverse",
           }}>
-          {/* Corpo da folha que avança */}
           <div
             className="h-full flex-1"
             style={{
@@ -296,7 +317,6 @@ function NotebookPageTurnOverlay({ turn }: { turn: TurnEffect | null }) {
             }}
           />
 
-          {/* Dobra curva de papel com sombra projetada */}
           <svg
             viewBox="0 0 180 1000"
             preserveAspectRatio="none"
@@ -457,8 +477,9 @@ export function HeroAccordion({
             </button>
           )}
         </div>
-        <p className="mt-1.5 text-[11px] font-medium text-stone-700 sm:mt-2 sm:text-xs">
-          Escolha o universo da sua festa
+        <p className="mt-2 max-w-[min(92vw,540px)] text-center text-[10.5px] leading-snug font-normal text-stone-600/90 sm:text-[11.5px]">
+          Experimente e se divirta: estoure os balões do site, interaja com os
+          holofotes e se divirta ao conhecer os outros universos!
         </p>
       </div>
 
@@ -492,10 +513,10 @@ export function HeroAccordion({
 
           <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-white/70 via-white/55 to-white/10 lg:hidden" />
 
-          <StageSpotlights />
+          <StageSpotlights mode="inicio" />
           <InteractiveBalloons activeMode={activeMode} />
 
-          <div className="pointer-events-none relative z-20 flex flex-1 flex-col justify-between gap-6 pt-40 pb-6 sm:pt-44 lg:flex-row lg:items-center lg:pt-36 lg:pb-8">
+          <div className="pointer-events-none relative z-20 flex flex-1 flex-col justify-between gap-6 pt-44 pb-6 sm:pt-48 lg:flex-row lg:items-center lg:pt-40 lg:pb-8">
             <motion.div
               initial={{ opacity: 0, x: pageDir === "ltr" ? -40 : 40 }}
               animate={{ opacity: 1, x: 0 }}
@@ -683,13 +704,13 @@ export function HeroAccordion({
                   delay: 0.2,
                   ease: EASE_PAGE_TURN,
                 }}
-                className={`relative flex min-w-0 flex-1 items-end overflow-hidden pt-44 pb-6 sm:pt-48 lg:pt-44 lg:pb-8 will-change-[transform,opacity] ${u.expandedBg}`}>
+                className={`relative flex min-w-0 flex-1 items-end overflow-hidden pt-48 pb-6 sm:pt-52 lg:pt-48 lg:pb-8 will-change-[transform,opacity] ${u.expandedBg}`}>
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.95, delay: 0.36, ease: "easeOut" }}
                   className="pointer-events-none absolute inset-0">
-                  <StageSpotlights />
+                  <StageSpotlights mode={activeMode} />
                   <InteractiveBalloons activeMode={activeMode} />
                 </motion.div>
 

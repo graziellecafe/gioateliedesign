@@ -116,11 +116,10 @@ export const UNIVERSES: Record<UniverseId, UniverseConfig> = {
     label: "Adulto",
     shortLabel: "ADULTO",
     emoji: "✨",
-    badge: "CELEBRAÇÕES ADULTAS • TARDEZINHA & 50+",
+    badge: "CELEBRAÇÕES ADULTAS • 50+ & NOIVAS",
     titleLine1: "Celebre seus melhores",
     titleLine2: "momentos com estilo.",
-    subtitle:
-      "Da Tardezinha e Pagodinho às celebrações de 30, 40, 50, 60 e 70+!",
+    subtitle: "De aniversários e celebrações 50+ a noivados e mini weddings!",
     description:
       'Aluguel de painéis romanos vazados, trio de mesas de ferro dourado, arcos de balões em tons terrosos e metálicos, letreiro neon "Celebre" e montagem completa no local.',
     ctaLabel: "Ver Projetos Adulto",
@@ -138,14 +137,15 @@ export const UNIVERSES: Record<UniverseId, UniverseConfig> = {
     ctaButton:
       "bg-gradient-to-r from-[#D9704A] to-[#C8964B] text-white hover:brightness-105",
     accentColor: "#D9704A",
-    stageImage: "/images/palco-inicio.png",
-    stageTag: "Adulto Celebre • Tardezinha & 50+",
+    stageImage: "/images/palco-adulto.png",
+    stageTransparent: true,
+    stageTag: "Adulto Celebre • 50+ & Noivas",
     categories: [
       "Todos",
       "Tardezinha",
       "50/60/70+",
       "Boho Sunset",
-      "Boteco Chic",
+      "Noivas & Mini Wedding",
     ],
   },
 };
@@ -172,10 +172,10 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: "tardezinha-pagode",
     universe: "adulto",
-    category: "Tardezinha",
-    title: "Tardezinha & Pagodinho",
-    subtitle: "Painel Terracota + Neon Celebre + Balões Sunset",
+    category: "50/60/70+",
+    title: "Celebre Terracota & Champagne",
+    subtitle: "Painel Romano + Neon Celebre + Balões Terrosos",
     badge: "Tendência",
-    image: "/images/palco-inicio.png",
+    image: "/images/palco-adulto.png",
   },
 ];
