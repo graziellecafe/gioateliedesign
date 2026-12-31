@@ -73,6 +73,17 @@ const CONFETTI_COLORS = [
   "#D9704A",
 ];
 
+/* Paleta exclusiva para 15 Anos: apenas rosa e dourado */
+const ROSE_GOLD_PALETTE = [
+  "#E88CA5",
+  "#D97C94",
+  "#F4A7B9",
+  "#D4AF37",
+  "#E5B887",
+  "#F3D27A",
+  "#C89F5D",
+];
+
 const FALLING_PAPERS = Array.from({ length: 50 }, (_, idx) => {
   const isStrip = idx % 3 === 0;
   const isSquare = idx % 3 === 1;
@@ -84,6 +95,21 @@ const FALLING_PAPERS = Array.from({ length: 50 }, (_, idx) => {
     dur: 5.2 + (idx % 7) * 0.55,
     delay: -((idx * 0.43) % 7.5),
     sway: (idx % 2 === 0 ? 1 : -1) * (16 + (idx % 5) * 4),
+    mobile: idx % 2 === 0,
+  };
+});
+
+const DEBUTANTE_TOP_PAPERS = Array.from({ length: 36 }, (_, idx) => {
+  const isStrip = idx % 3 === 0;
+  const isSquare = idx % 3 === 1;
+  return {
+    left: `${3 + ((idx * 2.65) % 94)}%`,
+    color: ROSE_GOLD_PALETTE[idx % ROSE_GOLD_PALETTE.length],
+    w: isStrip ? 13 : isSquare ? 7 : 9,
+    h: isStrip ? 4 : isSquare ? 7 : 5,
+    dur: 5.8 + (idx % 6) * 0.55,
+    delay: -((idx * 0.48) % 7.2),
+    sway: (idx % 2 === 0 ? 1 : -1) * (15 + (idx % 4) * 4),
     mobile: idx % 2 === 0,
   };
 });
@@ -217,13 +243,15 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
   const [respawnCount, setRespawnCount] = useState<Record<string, number>>({});
   const [bursts, setBursts] = useState<ActiveBurst[]>([]);
 
+  const topPapers =
+    activeMode === "15anos" ? DEBUTANTE_TOP_PAPERS : FALLING_PAPERS;
+
   const { leftBouquet, rightBouquet } = useMemo<{
     leftBouquet: EdgeBalloonConfig[];
     rightBouquet: EdgeBalloonConfig[];
   }>(() => {
     const { left, right } = getBouquetVariants(activeMode);
 
-    // 6 balões bem unidos em um só buquê na borda esquerda (sem vãos entre eles)
     const leftList: EdgeBalloonConfig[] = [
       {
         id: "l-1",
@@ -281,7 +309,6 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
       },
     ];
 
-    // 6 balões bem unidos em um só buquê na borda direita (espelho exato)
     const rightList: EdgeBalloonConfig[] = [
       {
         id: "r-1",
@@ -478,9 +505,9 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
     <div
       ref={containerRef}
       className="pointer-events-none absolute inset-0 z-[15] overflow-hidden">
-      {/* 1) Chuva densa de 50 papeizinhos (confetes) caindo */}
+      {/* 1) Papeizinhos caindo do topo */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {FALLING_PAPERS.map((paper, idx) => {
+        {topPapers.map((paper, idx) => {
           const paperStyle: CSSWithVars = {
             left: paper.left,
             top: "-12px",
@@ -493,7 +520,7 @@ export function InteractiveBalloons({ activeMode }: InteractiveBalloonsProps) {
 
           return (
             <span
-              key={`paper-${idx}`}
+              key={`paper-${activeMode}-${idx}`}
               style={paperStyle}
               className={`absolute rounded-[2px] shadow-xs ${
                 paper.mobile ? "block" : "hidden sm:block"

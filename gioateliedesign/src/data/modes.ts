@@ -106,7 +106,8 @@ export const UNIVERSES: Record<UniverseId, UniverseConfig> = {
     ctaButton:
       "bg-gradient-to-r from-[#D97C94] to-[#C89B6E] text-white hover:brightness-105",
     accentColor: "#D97C94",
-    stageImage: "/images/palco-inicio.png",
+    stageImage: "/images/palco-15anos.png",
+    stageTransparent: true,
     stageTag: "15 Anos Rose Gold • Neon 15",
     categories: ["Todos", "Rose Gold", "Jardim Encantado", "Noite Glam"],
   },
@@ -166,7 +167,7 @@ export const PROJECTS: ProjectItem[] = [
     title: "15 Anos Rose Gold & Pérola",
     subtitle: "Painel Romano + Neon 15 + Mesas Douradas",
     badge: "Mais Pedido",
-    image: "/images/palco-inicio.png",
+    image: "/images/palco-15anos.png",
   },
   {
     id: "tardezinha-pagode",

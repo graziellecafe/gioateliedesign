@@ -73,6 +73,95 @@
   }
 }
 
+/* Recuo realista dos foguetes lança-confetes a cada disparo (15 Anos) */
+@keyframes cannonRecoilLeft {
+  0%,
+  100% {
+    transform: rotate(36deg) scale(1);
+  }
+  6% {
+    transform: rotate(31deg) scale(0.9, 1.08);
+  }
+  14% {
+    transform: rotate(39deg) scale(1.05, 0.95);
+  }
+  24% {
+    transform: rotate(36deg) scale(1);
+  }
+}
+
+@keyframes cannonRecoilRight {
+  0%,
+  100% {
+    transform: rotate(-36deg) scale(1);
+  }
+  6% {
+    transform: rotate(-31deg) scale(0.9, 1.08);
+  }
+  14% {
+    transform: rotate(-39deg) scale(1.05, 0.95);
+  }
+  24% {
+    transform: rotate(-36deg) scale(1);
+  }
+}
+
+/* Clarão rápido na boca do foguete no momento do disparo */
+@keyframes cannonFlash {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  6% {
+    transform: scale(1.35);
+    opacity: 0.85;
+  }
+  18% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+/* Rajada explosiva de foguete de confetes rosa e dourado (15 Anos) */
+@keyframes confettiCannonBurst {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.3) rotateX(0deg) rotateY(0deg)
+      rotateZ(0deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  32% {
+    transform: translate3d(
+        calc(var(--tx, 180px) * 0.62),
+        var(--peak-y, -240px),
+        0
+      )
+      scale(1.1) rotateX(180deg) rotateY(110deg)
+      rotateZ(calc(var(--rot, 240deg) * 0.55));
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(
+        var(--tx, 180px),
+        calc(var(--peak-y, -240px) * 0.32),
+        0
+      )
+      scale(0.96) rotateX(340deg) rotateY(220deg) rotateZ(var(--rot, 240deg));
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(calc(var(--tx, 180px) * 1.15), 40px, 0) scale(0.8)
+      rotateX(480deg) rotateY(320deg) rotateZ(calc(var(--rot, 240deg) * 1.35));
+    opacity: 0;
+  }
+}
+
 /* Estrelinha com rastro saindo da faixa Adulto (direita) para a esquerda */
 @keyframes shootingStarLeft {
   0% {
