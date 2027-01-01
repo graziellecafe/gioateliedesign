@@ -16,7 +16,7 @@ interface KitBuilderSectionProps {
   activeMode: ModeId;
 }
 
-const TEST_WHATSAPP_NUMBER = "5531994978767";
+const GIOVANNA_WHATSAPP_NUMBER = "5531985423166";
 
 interface KitOption {
   id: string;
@@ -302,7 +302,7 @@ export function KitBuilderSection({ activeMode }: KitBuilderSectionProps) {
     setErrorMsg("");
     const encoded = encodeURIComponent(whatsappMessage);
     window.open(
-      `https://wa.me/${TEST_WHATSAPP_NUMBER}?text=${encoded}`,
+      `https://wa.me/${GIOVANNA_WHATSAPP_NUMBER}?text=${encoded}`,
       "_blank",
       "noopener,noreferrer"
     );
@@ -329,7 +329,7 @@ export function KitBuilderSection({ activeMode }: KitBuilderSectionProps) {
         <div className="text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC28C] bg-white/85 px-4 py-1 text-xs font-semibold text-[#8A662B] shadow-xs">
             <Sparkles className="h-3.5 w-3.5 text-[#C89F5D]" />
-            ORÇAMENTO INTERATIVO • MODO TESTE WHATSAPP
+            ORÇAMENTO INTERATIVO • WHATSAPP DIRETO
           </span>
 
           <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl lg:text-4xl">
@@ -625,7 +625,7 @@ export function KitBuilderSection({ activeMode }: KitBuilderSectionProps) {
                 required
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
-                placeholder="Ex.: Grazielle Café"
+                placeholder="Ex.: Giovanna Carmo"
                 className="mt-2 w-full rounded-xl border border-stone-200 bg-[#FFFEFC] px-3.5 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:border-[#C89F5D] focus:ring-2 focus:ring-[#C89F5D]/20 focus:outline-none"
               />
             </label>
@@ -655,7 +655,7 @@ export function KitBuilderSection({ activeMode }: KitBuilderSectionProps) {
           <div className="mt-7 flex flex-col items-stretch justify-between gap-3 rounded-2xl border border-[#E5C996]/70 bg-gradient-to-r from-[#F3FAFF] via-[#FFF8FA] to-[#FFF6E5] p-4 sm:flex-row sm:items-center sm:px-6">
             <p className="text-xs font-medium text-stone-700 sm:text-sm">
               Pronto para enviar? O pedido será enviado formatado no WhatsApp
-              para <strong>+55 31 99497-8767</strong> (teste).
+              para <strong>+55 31 98542-3166</strong>.
             </p>
 
             <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row sm:items-center">
