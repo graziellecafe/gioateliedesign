@@ -3,6 +3,8 @@ import type { ModeId } from "./data/modes";
 import { Header } from "./components/Header";
 import { HeroAccordion } from "./components/HeroAccordion";
 import { ProjectsSection } from "./components/ProjectsSection";
+import { KitBuilderSection } from "./components/KitBuilderSection";
+import { FavorsSection } from "./components/FavorsSection";
 
 export function App() {
   const [activeMode, setActiveMode] = useState<ModeId>("inicio");
@@ -23,6 +25,10 @@ export function App() {
         />
 
         <ProjectsSection activeMode={activeMode} />
+
+        <KitBuilderSection activeMode={activeMode} />
+
+        <FavorsSection />
       </main>
     </div>
   );
