@@ -310,8 +310,8 @@ export function KitBuilderSection({ activeMode }: KitBuilderSectionProps) {
 
   return (
     <section
-      id="montar-meu-kit"
-      className="relative overflow-hidden border-t border-[#E6D5B8]/70 bg-gradient-to-b from-[#E6F4FF] via-[#FFF6F9] to-[#FDF3E7] py-14 sm:py-16 lg:py-20">
+      id="montar-kit"
+      className="relative scroll-mt-24 overflow-hidden border-t border-[#E6D5B8]/70 bg-gradient-to-b from-[#E6F4FF] via-[#FFF6F9] to-[#FDF3E7] py-14 sm:py-16 lg:py-20">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-12 -left-12 h-52 w-52 rounded-full bg-[#B9E2FF]/60 blur-3xl"

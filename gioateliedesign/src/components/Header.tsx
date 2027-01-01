@@ -39,7 +39,11 @@ export function Header({ activeMode, onSelectMode }: HeaderProps) {
 
   const scrollTo = (id: string) => {
     setMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    const targetId = id === "montar-meu-kit" ? "montar-kit" : id;
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const y = el.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   };
 
   const selectMode = (mode: ModeId) => {
@@ -122,7 +126,7 @@ export function Header({ activeMode, onSelectMode }: HeaderProps) {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
-            onClick={() => scrollTo("projetos")}
+            onClick={() => scrollTo("montar-kit")}
             className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#C89F5D]/80 bg-gradient-to-b from-[#F4DC9F] to-[#D9B166] px-3 py-2 text-xs font-semibold text-[#2E2414] shadow-sm transition-all hover:brightness-105 active:scale-95 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm">
             <span className="sm:hidden">Orçamento</span>
             <span className="hidden sm:inline">Fazer Orçamento</span>
